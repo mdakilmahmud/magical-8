@@ -3,6 +3,8 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
     "types": ["./worker-configuration.d.ts"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "noEmit": true
   },
   "include": ["worker"]

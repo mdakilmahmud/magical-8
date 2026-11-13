@@ -589,3 +589,38 @@ export function legalActionsForColorCards(
 export function timeoutActionForColorCards(): ColorCardsAction {
   return { type: "timeoutDrawCard" };
 }
+/**
+ * Called by the room server when a player leaves between rounds. Their seat
+ * is marked as left, and if they won the last round the lead for the next
+ * round passes to the next active player.
+ */
+export function playerLeavesColorCardsBetweenRounds(
+  currentState: ColorCardsState,
+  playerId: string,
+): { state: ColorCardsState; events: GameEvent[] } | { error: string } {
+  if (!currentState.roundWinnerId || currentState.matchWinnerId) {
+    return { error: "The round is still being played." };
+  }
+
+  const index = currentState.players.findIndex(
+    (player) => player.id === playerId,
+  );
+
+  if (index < 0 || currentState.players[index].status !== "active") {
+    return { error: "Player is not active." };
+  }
+
+  const state = cloneState(currentState);
+  state.players[index].status = "left";
+  state.players[index].hand = [];
+
+  if (state.roundWinnerId === playerId) {
+    const nextIndex = nextActiveIndex(state.players, index, state.direction);
+    if (state.players[nextIndex].status === "active") {
+      state.roundWinnerId = state.players[nextIndex].id;
+    }
+  }
+
+  state.gameStateId += 1;
+  return { state, events: [{ type: "playerLeft", playerId, cardsMoved: 0 }] };
+}
