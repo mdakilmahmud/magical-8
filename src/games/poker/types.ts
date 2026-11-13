@@ -65,6 +65,25 @@ export interface PokerState {
   actedAtBet: Record<string, { bet: number; minRaise: number }>;
   winnerIds: string[];
   message?: string;
+  /** Chips won by each player in the hand that just finished. */
+  winnings?: Record<string, number>;
+  /** Players whose hole cards are shown to the table after a real showdown. */
+  revealed?: Record<string, { holeCards: PlayingCard[]; handName: string }>;
+  /** Players who left the match; their chips are removed before the next hand. */
+  leftPlayerIds?: string[];
+}
+
+export interface PokerLegalActions {
+  canFold: boolean;
+  canCheck: boolean;
+  /** Chips needed to call (capped by the player's stack). 0 when checking is possible. */
+  callAmount: number;
+  canRaise: boolean;
+  /** Smallest legal "raise to" total for this street. */
+  minRaiseTo: number;
+  /** Largest legal "raise to" total (the player's all-in total). */
+  maxRaiseTo: number;
+  canAllIn: boolean;
 }
 
 export interface PokerPlayerView {
@@ -77,6 +96,7 @@ export interface PokerPlayerView {
     status: PokerPlayerStatus;
     holeCards: PlayingCard[];
     betThisStreet: number;
+    committedThisHand: number;
   };
   others: Array<{
     id: string;
@@ -85,6 +105,10 @@ export interface PokerPlayerView {
     status: PokerPlayerStatus;
     cardCount: number;
     betThisStreet: number;
+    committedThisHand: number;
+    /** Present only after a showdown for players who did not fold. */
+    holeCards?: PlayingCard[];
+    handName?: string;
   }>;
   board: PlayingCard[];
   pot: number;
@@ -98,4 +122,8 @@ export interface PokerPlayerView {
   handsCompleted: number;
   winnerIds: string[];
   message?: string;
+  winnings?: Record<string, number>;
+  yourHandName?: string;
+  /** Present only when it is this player's turn. */
+  legal?: PokerLegalActions;
 }

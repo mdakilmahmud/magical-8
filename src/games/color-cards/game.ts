@@ -466,6 +466,7 @@ export function viewForColorCards(
   }
 
   const currentPlayer = state.players[state.currentPlayerIndex];
+  const legal = legalActionsForColorCards(state, playerId);
 
   return {
     game: "colorCards",
@@ -494,7 +495,54 @@ export function viewForColorCards(
     targetScore: state.targetScore,
     roundWinnerId: state.roundWinnerId,
     matchWinnerId: state.matchWinnerId,
+    drawPileCount: state.drawPile.length,
+    playableCardIds: legal
+      .filter((action) => action.type === "playCard")
+      .map((action) => (action as { cardId: string }).cardId),
+    canDraw: legal.some((action) => action.type === "drawCard"),
+    canEndTurn: legal.some((action) => action.type === "endTurn"),
+    drawnCardId: currentPlayer.id === playerId ? state.drawnCardId : undefined,
+    roundSummary: state.roundWinnerId
+      ? state.players
+          .filter((player) => player.status !== "left")
+          .map((player) => ({
+            playerId: player.id,
+            hand: player.hand.map((card) => ({ ...card })),
+            points: handScore(player.hand),
+          }))
+      : undefined,
   };
+}
+
+/**
+ * Called by the room server to pass the turn of an away player without
+ * drawing. This is not a client-submitted game action.
+ */
+export function skipColorCardsTurn(
+  currentState: ColorCardsState,
+  playerId: string,
+): { state: ColorCardsState; events: GameEvent[] } | { error: string } {
+  const current = currentState.players[currentState.currentPlayerIndex];
+
+  if (
+    !current ||
+    current.id !== playerId ||
+    currentState.roundWinnerId ||
+    currentState.matchWinnerId
+  ) {
+    return { error: "It is not this player's turn." };
+  }
+
+  const state = cloneState(currentState);
+  state.drawnCardId = undefined;
+  state.currentPlayerIndex = nextActiveIndex(
+    state.players,
+    state.currentPlayerIndex,
+    state.direction,
+  );
+  state.gameStateId += 1;
+
+  return { state, events: [{ type: "turnSkipped", playerId }] };
 }
 
 export function legalActionsForColorCards(

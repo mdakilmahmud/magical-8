@@ -65,6 +65,19 @@ export interface ColorCardsPlayerView {
   targetScore: number;
   roundWinnerId?: string;
   matchWinnerId?: string;
+  drawPileCount: number;
+  /** Cards this player may play right now. Empty when it is not their turn. */
+  playableCardIds: string[];
+  canDraw: boolean;
+  canEndTurn: boolean;
+  /** The card this player just drew and may still play this turn. */
+  drawnCardId?: string;
+  /** Present once the round is over: every remaining hand and its points. */
+  roundSummary?: Array<{
+    playerId: string;
+    hand: PlayingCard[];
+    points: number;
+  }>;
 }
 
 export type { ColorCardsAction, GameEvent };

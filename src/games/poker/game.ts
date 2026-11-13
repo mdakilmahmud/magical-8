@@ -4,6 +4,7 @@ import { createPokerDeck, shufflePokerDeck } from "./deck";
 import type {
   PokerAction,
   PokerConfig,
+  PokerLegalActions,
   PokerPlayer,
   PokerPlayerView,
   PokerState,
@@ -23,7 +24,34 @@ function cloneState(state: PokerState): PokerState {
       Object.entries(state.actedAtBet).map(([id, acted]) => [id, { ...acted }]),
     ),
     winnerIds: [...state.winnerIds],
+    winnings: state.winnings ? { ...state.winnings } : undefined,
+    revealed: state.revealed
+      ? Object.fromEntries(
+          Object.entries(state.revealed).map(([id, entry]) => [
+            id,
+            { ...entry, holeCards: entry.holeCards.map((card) => ({ ...card })) },
+          ]),
+        )
+      : undefined,
+    leftPlayerIds: state.leftPlayerIds ? [...state.leftPlayerIds] : undefined,
   };
+}
+
+const HAND_NAMES: Record<string, string> = {
+  highCard: "High card",
+  onePair: "Pair",
+  twoPair: "Two pair",
+  threeOfAKind: "Three of a kind",
+  straight: "Straight",
+  flush: "Flush",
+  fullHouse: "Full house",
+  fourOfAKind: "Four of a kind",
+  straightFlush: "Straight flush",
+};
+
+function handNameFor(cards: PlayingCard[]): string | undefined {
+  if (cards.length < 5) return undefined;
+  return HAND_NAMES[evaluateBestHand(cards).category];
 }
 
 function isInHand(player: PokerPlayer): boolean {
@@ -97,6 +125,8 @@ function awardUncontestedPot(
   events: GameEvent[],
 ): void {
   winner.chips += state.pot;
+  state.winnings = { [winner.id]: state.pot };
+  state.revealed = undefined;
   state.winnerIds = [winner.id];
   state.pot = 0;
   state.street = "showdown";
@@ -171,6 +201,18 @@ function awardShowdownPots(state: PokerState, events: GameEvent[]): void {
   state.winnerIds = [...winnings.entries()]
     .filter(([, amount]) => amount > 0)
     .map(([id]) => id);
+  state.winnings = Object.fromEntries(
+    [...winnings.entries()].filter(([, amount]) => amount > 0),
+  );
+  state.revealed = Object.fromEntries(
+    state.players.filter(isInHand).map((player) => [
+      player.id,
+      {
+        holeCards: player.holeCards.map((card) => ({ ...card })),
+        handName: handNameFor([...player.holeCards, ...state.board]) ?? "",
+      },
+    ]),
+  );
   state.pot = 0;
   state.street = "showdown";
   state.pendingPlayerIds = [];
@@ -327,7 +369,11 @@ function beginHand(
   events: GameEvent[],
   rotateButton: boolean,
 ): void {
+  state.winnings = undefined;
+  state.revealed = undefined;
+
   for (const player of state.players) {
+    if (state.leftPlayerIds?.includes(player.id)) player.chips = 0;
     player.status = player.chips > 0 ? "active" : "eliminated";
     player.holeCards = [];
     player.committedThisHand = 0;
@@ -777,6 +823,7 @@ export function viewForPoker(
       status: you.status,
       holeCards: you.holeCards.map((card) => ({ ...card })),
       betThisStreet: you.betThisStreet,
+      committedThisHand: you.committedThisHand,
     },
     others: state.players
       .filter((player) => player.id !== playerId)
@@ -787,6 +834,15 @@ export function viewForPoker(
         status: player.status,
         cardCount: player.holeCards.length,
         betThisStreet: player.betThisStreet,
+        committedThisHand: player.committedThisHand,
+        ...(state.revealed?.[player.id]
+          ? {
+              holeCards: state.revealed[player.id].holeCards.map((card) => ({
+                ...card,
+              })),
+              handName: state.revealed[player.id].handName,
+            }
+          : {}),
       })),
     board: state.board.map((card) => ({ ...card })),
     pot: state.pot,
@@ -803,5 +859,133 @@ export function viewForPoker(
     handsCompleted: state.handsCompleted,
     winnerIds: [...state.winnerIds],
     message: state.message,
+    winnings: state.winnings ? { ...state.winnings } : undefined,
+    yourHandName:
+      you.holeCards.length === 2
+        ? handNameFor([...you.holeCards, ...state.board])
+        : undefined,
+    legal: legalActionsForPoker(state, playerId),
   };
+}
+
+export function legalActionsForPoker(
+  state: PokerState,
+  playerId: string,
+): PokerLegalActions | undefined {
+  if (state.street === "showdown") return undefined;
+
+  const player = state.players[state.currentPlayerIndex];
+
+  if (
+    !player ||
+    player.id !== playerId ||
+    !canAct(player) ||
+    state.pendingPlayerIds[0] !== playerId
+  ) {
+    return undefined;
+  }
+
+  const toCall = Math.max(0, state.currentBet - player.betThisStreet);
+  const maxRaiseTo = player.betThisStreet + player.chips;
+  const priorAction = state.actedAtBet[playerId];
+  const reopened =
+    !priorAction || state.currentBet - priorAction.bet >= priorAction.minRaise;
+  // Raising only makes sense when someone else can still respond or call.
+  const othersCanRespond = state.players.some(
+    (candidate) => candidate.id !== playerId && canAct(candidate),
+  );
+  const canRaise = reopened && othersCanRespond && maxRaiseTo > state.currentBet;
+
+  return {
+    canFold: true,
+    canCheck: toCall === 0,
+    callAmount: Math.min(toCall, player.chips),
+    canRaise,
+    minRaiseTo: Math.min(state.currentBet + state.lastFullRaiseSize, maxRaiseTo),
+    maxRaiseTo,
+    canAllIn: player.chips > 0 && (maxRaiseTo <= state.currentBet || canRaise),
+  };
+}
+
+/** Timeout rule: check when checking is free, otherwise fold. */
+export function timeoutActionForPoker(
+  state: PokerState,
+  playerId: string,
+): PokerAction {
+  const player = state.players.find((candidate) => candidate.id === playerId);
+  const toCall = player
+    ? Math.max(0, state.currentBet - player.betThisStreet)
+    : 0;
+
+  return toCall === 0 ? { type: "check" } : { type: "fold" };
+}
+
+/**
+ * Called by the room server when a player leaves the match for good.
+ * Their live hand is folded and their chips leave the game before the next hand.
+ */
+export function playerLeavesPokerGame(
+  currentState: PokerState,
+  playerId: string,
+): { state: PokerState; events: GameEvent[] } | { error: string } {
+  const index = currentState.players.findIndex(
+    (player) => player.id === playerId,
+  );
+
+  if (index < 0) return { error: "Player is not in this game." };
+  if (currentState.leftPlayerIds?.includes(playerId)) {
+    return { error: "Player already left." };
+  }
+
+  const state = cloneState(currentState);
+  const player = state.players[index];
+  const events: GameEvent[] = [{ type: "playerLeft", playerId }];
+  state.leftPlayerIds = [...(state.leftPlayerIds ?? []), playerId];
+
+  if (state.street === "showdown") {
+    player.chips = 0;
+    player.status = "eliminated";
+  } else if (player.status === "active") {
+    const wasCurrent = state.pendingPlayerIds[0] === playerId;
+    player.status = "folded";
+    player.chips = 0;
+    state.pendingPlayerIds = state.pendingPlayerIds.filter(
+      (id) => id !== playerId,
+    );
+    events.push({ type: "playerFolded", playerId });
+
+    const contenders = state.players.filter(isInHand);
+
+    if (contenders.length === 1) {
+      awardUncontestedPot(state, contenders[0], events);
+    } else if (wasCurrent || state.pendingPlayerIds.length === 0) {
+      progressAfterAction(state, index, events);
+    }
+  }
+
+  state.gameStateId += 1;
+  return { state, events };
+}
+
+/** True when the finished hand leaves at most one player with chips. */
+export function pokerMatchWinnerIds(state: PokerState): string[] | undefined {
+  if (state.street !== "showdown") return undefined;
+
+  const funded = state.players.filter(
+    (player) => player.chips > 0 && !state.leftPlayerIds?.includes(player.id),
+  );
+
+  return funded.length <= 1 ? funded.map((player) => player.id) : undefined;
+}
+
+/** Chip leaders, used when a hand-limit match ends. Ties share the win. */
+export function pokerChipLeaderIds(state: PokerState): string[] {
+  const candidates = state.players.filter(
+    (player) => !state.leftPlayerIds?.includes(player.id),
+  );
+  const best = Math.max(0, ...candidates.map((player) => player.chips));
+
+  return candidates
+    .filter((player) => player.chips === best && best > 0)
+    .map((player) => player.id);
 }
