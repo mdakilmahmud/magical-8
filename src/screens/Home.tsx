@@ -19,6 +19,13 @@ const GAME_MARK: Partial<Record<GameId, string>> = {
   teenPatti: "3",
   blackjack: "21",
   bluff: "?",
+  ginRummy: "♣",
+  president: "2",
+  omaha: "4",
+  fiveCardDraw: "5",
+  goFish: "4×",
+  oldMaid: "Q",
+  war: "⚔",
 };
 
 function playersLabel(game: GameInfo): string {

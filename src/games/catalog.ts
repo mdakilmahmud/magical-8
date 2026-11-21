@@ -52,6 +52,13 @@ const chips = (values: number[], def: number): GameOption => ({
   default: def,
 });
 
+const stakes = (label: string): GameOption => ({
+  key: "blind",
+  label,
+  choices: [10, 20, 50].map((value) => ({ value, label: String(value) })),
+  default: 20,
+});
+
 const PARTNERS = "Partners sit across from each other: the 1st and 3rd players to join play the 2nd and 4th.";
 
 export const GAMES = [
@@ -65,6 +72,13 @@ export const GAMES = [
   { id: "teenPatti", name: "Teen Patti", tagline: "Three cards. Blind or seen. Hold your nerve.", group: "Betting", min: 2, max: 8, engine: "kit", options: [chips([500, 1000, 2000, 5000], 1000), { key: "boot", label: "Boot", choices: [5, 10, 20, 50].map((value) => ({ value, label: String(value) })), default: 10 }, rounds("Hands", [10, 20, 30], 20)], chips: true },
   { id: "blackjack", name: "Blackjack", tagline: "Beat the dealer to twenty-one.", group: "Betting", min: 1, max: 7, engine: "kit", options: [chips([500, 1000, 2000], 1000), rounds("Hands", [5, 10, 20], 10)], chips: true },
   { id: "bluff", name: "Bluff", tagline: "Play face down. Lie well. Call the liars.", group: "Shedding", min: 2, max: 8, engine: "kit", options: [] },
+  { id: "ginRummy", name: "Gin Rummy", tagline: "Two players. Knock early or go gin.", group: "Rummy", min: 2, max: 2, engine: "kit", options: [target("Play to", [50, 100, 150], 100)] },
+  { id: "president", name: "President", tagline: "Shed your cards. Climb from Scum to President.", group: "Shedding", min: 3, max: 7, engine: "kit", options: [rounds("Deals", [3, 5, 10], 5)] },
+  { id: "omaha", name: "Omaha Poker", tagline: "Four hole cards. Use exactly two.", group: "Betting", min: 2, max: 8, engine: "kit", options: [chips([500, 1000, 2000, 5000], 1000), stakes("Big blind"), rounds("Hands", [10, 20, 30], 20)], chips: true },
+  { id: "fiveCardDraw", name: "Five-Card Draw", tagline: "Five cards, one draw, best hand wins.", group: "Betting", min: 2, max: 6, engine: "kit", options: [chips([500, 1000, 2000, 5000], 1000), stakes("Minimum bet"), rounds("Hands", [10, 20, 30], 20)], chips: true },
+  { id: "goFish", name: "Go Fish", tagline: "Ask for cards. Collect books of four.", group: "Family", min: 2, max: 6, engine: "kit", options: [] },
+  { id: "oldMaid", name: "Old Maid", tagline: "Pair up your cards. Don’t keep the queen.", group: "Family", min: 2, max: 8, engine: "kit", options: [] },
+  { id: "war", name: "War", tagline: "Turn a card. Higher card takes both.", group: "Family", min: 2, max: 2, engine: "kit", options: [{ key: "rounds", label: "Length", choices: [{ value: 0, label: "Until one player has every card" }, { value: 50, label: "50 battles" }, { value: 100, label: "100 battles" }], default: 0 }] },
 ] as const satisfies readonly GameInfo[];
 
 export type GameId = (typeof GAMES)[number]["id"];
