@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { gameInfo, isGameId } from "../src/games/catalog";
 import {
   authenticate,
   createRoom,
@@ -62,6 +63,12 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
+/** Keeps the room size inside what the chosen game allows. */
+function seatLimit(game: string, wanted: number): number {
+  const info = gameInfo(game);
+  return info ? Math.min(info.max, Math.max(info.min, wanted)) : wanted;
+}
+
 function validMaxPlayers(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 2 && value <= 8;
 }
@@ -115,7 +122,7 @@ export class RoomDurableObject extends DurableObject<Env> {
     if (typeof body.pin !== "string" || !/^\d{6}$/.test(body.pin)) {
       return jsonError("PIN must contain exactly six digits.", 400);
     }
-    if (body.game !== "poker" && body.game !== "colorCards") {
+    if (!isGameId(body.game)) {
       return jsonError("Choose a valid game.", 400);
     }
     if (!validMaxPlayers(body.maxPlayers)) {
@@ -129,7 +136,7 @@ export class RoomDurableObject extends DurableObject<Env> {
 
     const now = Date.now();
     const { room, player } = createRoom(
-      { pin: body.pin, game: body.game, maxPlayers: body.maxPlayers, name: cleaned.name },
+      { pin: body.pin, game: body.game, maxPlayers: seatLimit(body.game, body.maxPlayers), name: cleaned.name },
       ids,
       now,
     );
@@ -389,7 +396,7 @@ export default {
 
       const body = await readJson(request);
       if (!body) return jsonError("Invalid room details.", 400);
-      if (body.game !== "poker" && body.game !== "colorCards") return jsonError("Choose a valid game.", 400);
+      if (!isGameId(body.game)) return jsonError("Choose a valid game.", 400);
       if (!validMaxPlayers(body.maxPlayers)) return jsonError("Room limit must be from 2 to 8 players.", 400);
 
       const cleaned = cleanPlayerName(body.name);

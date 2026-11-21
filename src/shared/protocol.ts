@@ -1,6 +1,7 @@
 import type { ActionColor, ActionModePlayerView, StackingRule } from "../games/color-cards/action/types";
 import type { ColorCardsPlayerView } from "../games/color-cards/types";
 import type { PokerPlayerView } from "../games/poker/types";
+import type { KitView } from "../games/kit/types";
 import type { GameId, Suit } from "./types";
 
 export type RoomPhase = "lobby" | "playing" | "roundEnd" | "finished";
@@ -19,6 +20,8 @@ export interface RoomSettings {
   smallBlind: number;
   pokerFormat: PokerFormat;
   handLimit: number;
+  /** Options of the newer games, checked against the game catalog. */
+  gameOptions?: Record<string, string | number>;
 }
 
 export const DEFAULT_SETTINGS: RoomSettings = {
@@ -60,7 +63,7 @@ export interface PublicRoom {
   phase: RoomPhase;
   settings: RoomSettings;
   /** Whose turn the timer is running for, and when it runs out (server clock). */
-  turn?: { playerId: string; deadline?: number; seconds: number };
+  turn?: { playerId: string; playerIds?: string[]; deadline?: number; seconds: number };
   /** When the next round or hand starts by itself (server clock). */
   nextRoundAt?: number;
   matchWinnerIds?: string[];
@@ -70,7 +73,8 @@ export interface PublicRoom {
   serverNow: number;
 }
 
-export type GameView = ColorCardsPlayerView | ActionModePlayerView | PokerPlayerView;
+export type ClassicGameView = ColorCardsPlayerView | ActionModePlayerView | PokerPlayerView;
+export type GameView = ClassicGameView | KitView;
 
 export interface PublicEvent {
   type: string;
@@ -95,6 +99,7 @@ export type ClientMessage =
   | { type: "drawCard"; gameStateId?: number }
   | { type: "endTurn"; gameStateId?: number }
   | { type: "poker"; action: PokerActionName; amount?: number; gameStateId?: number }
+  | { type: "kit"; action: string; cards?: string[]; value?: string | number; gameStateId?: number }
   | { type: "nextRound" }
   | { type: "playAgain" }
   | { type: "imBack" }
@@ -118,6 +123,17 @@ export function parseSettingsPatch(value: unknown): Partial<RoomSettings> | null
   const patch: Record<string, unknown> = {};
 
   for (const [key, entry] of Object.entries(value)) {
+    if (key === "gameOptions") {
+      if (!isRecord(entry) || Object.keys(entry).length > 12) return null;
+      const options: Record<string, string | number> = {};
+      for (const [name, choice] of Object.entries(entry)) {
+        if (name.length > 24) return null;
+        if (typeof choice === "string" ? choice.length > 24 : typeof choice !== "number" || !Number.isFinite(choice)) return null;
+        options[name] = choice as string | number;
+      }
+      patch.gameOptions = options;
+      continue;
+    }
     const choices = (SETTING_CHOICES as Record<string, readonly unknown[]>)[key];
     if (!choices || !choices.includes(entry)) return null;
     patch[key] = entry;
@@ -221,6 +237,33 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
         type: "poker",
         action: data.action as PokerActionName,
         ...(data.action === "raise" ? { amount: data.amount as number } : {}),
+        ...(data.gameStateId === undefined ? {} : { gameStateId: data.gameStateId as number }),
+      };
+    }
+    case "kit": {
+      if (typeof data.action !== "string" || data.action.length < 1 || data.action.length > 32) return null;
+      if (!optionalStateId(data.gameStateId)) return null;
+      if (
+        data.cards !== undefined &&
+        (!Array.isArray(data.cards) ||
+          data.cards.length > 60 ||
+          data.cards.some((id) => typeof id !== "string" || id.length > 16))
+      ) {
+        return null;
+      }
+      if (
+        data.value !== undefined &&
+        (typeof data.value === "string"
+          ? data.value.length > 64
+          : typeof data.value !== "number" || !Number.isSafeInteger(data.value))
+      ) {
+        return null;
+      }
+      return {
+        type: "kit",
+        action: data.action,
+        ...(data.cards === undefined ? {} : { cards: data.cards as string[] }),
+        ...(data.value === undefined ? {} : { value: data.value as string | number }),
         ...(data.gameStateId === undefined ? {} : { gameStateId: data.gameStateId as number }),
       };
     }

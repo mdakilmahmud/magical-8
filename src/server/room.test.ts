@@ -108,6 +108,7 @@ class Table {
   /** The test bot: plays any legal card (most-held suit for wilds), or checks/calls. */
   botMove(id: string): Outcome {
     const view = this.view(id);
+    if ("kit" in view) throw new Error("kit games use their own bot");
 
     if (view.game === "poker") {
       const legal = view.legal!;
@@ -160,7 +161,7 @@ function assertNoLeak(table: Table): void {
           forbidden.push(...player.holeCards.map((card) => card.id));
         }
       }
-    } else {
+    } else if (match.kind !== "kit") {
       const state = match.state;
       forbidden.push(...state.drawPile.map((card) => card.id));
       const roundOver = match.kind === "colorCards" && match.state.roundWinnerId;

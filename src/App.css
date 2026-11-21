@@ -555,3 +555,50 @@ h1 span {
 .lobby-status.disconnected { color: #f0aaa4; }
 .lobby-status.connecting { color: #d8c5a1; }
 .game-started-note { margin: 17px 0 0; color: #d6c5d9; font-size: 0.76rem; line-height: 1.55; }
+
+/* The wider game catalog under the two feature tiles. */
+.more-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.mini-tile {
+  display: flex;
+  min-height: 84px;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  border: 1px solid rgba(248, 244, 237, 0.12);
+  border-radius: 16px;
+  background: rgba(40, 30, 50, 0.6);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.mini-tile:hover { transform: translateY(-2px); border-color: rgba(245, 199, 106, 0.4); }
+.mini-tile.selected { border-color: var(--gold); background: rgba(245, 199, 106, 0.09); }
+.mini-art {
+  display: grid;
+  width: 42px;
+  height: 56px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: #f8f4ed;
+  color: #2b2330;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.mini-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.mini-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.03em; }
+.mini-copy .tile-description { font-size: 0.76rem; }
+.mini-players { flex: none; color: #b9a9bd; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+@media (max-width: 640px) {
+  .more-games { grid-template-columns: 1fr; }
+  .mini-players { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-tile { transition: none; }
+}

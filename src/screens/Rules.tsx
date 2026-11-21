@@ -1,7 +1,10 @@
 import type { ActionCard } from "../games/color-cards/action/types";
 import { ActionCardFace, SuitCard } from "../components/Cards";
 
-export type RulesTopic = "colorCards" | "colorAction" | "poker";
+import type { GameId } from "../games/catalog";
+import { GAME_RULES } from "../games/rulesText";
+
+export type RulesTopic = GameId | "colorAction";
 
 const ACTION_EXAMPLES: Array<{ card: ActionCard; text: string }> = [
   { card: { id: "x-block", color: "red", kind: "block" }, text: "Block: the next player loses their turn." },
@@ -97,10 +100,24 @@ function TableRules() {
     <section className="rules-section">
       <h2>At every table</h2>
       <ul>
-        <li>If the turn timer runs out, the game moves for you: draw and pass in Color Cards, check or fold in poker.</li>
+        <li>If the turn timer runs out, the game moves for you: draw and pass in Color Cards, check or fold in poker, the lowest legal card in trick games.</li>
         <li>Miss two turns in a row and you are marked away and skipped. Tap <strong>I’m back</strong> to return.</li>
         <li>Lost your connection? Reopen the page on the same device. Your seat is held for five minutes.</li>
         <li>If the host leaves, the next player becomes the host.</li>
+      </ul>
+    </section>
+  );
+}
+
+function KitRules({ id }: { id: string }) {
+  const rules = GAME_RULES.find((entry) => entry.id === id);
+  if (!rules) return null;
+
+  return (
+    <section className="rules-section" id={`rules-${id}`}>
+      <h2>{rules.title}</h2>
+      <ul>
+        {rules.points.map((point) => <li key={point}>{point}</li>)}
       </ul>
     </section>
   );
@@ -112,6 +129,7 @@ export function RulesContent({ topic }: { topic?: RulesTopic }) {
     { key: "colorCards", node: <ClassicRules key="colorCards" /> },
     { key: "colorAction", node: <ActionRules key="colorAction" /> },
     { key: "poker", node: <PokerRules key="poker" /> },
+    ...GAME_RULES.map((rules) => ({ key: rules.id as string, node: <KitRules key={rules.id} id={rules.id} /> })),
   ];
   const ordered = topic ? sections.filter((section) => section.key === topic) : sections;
 

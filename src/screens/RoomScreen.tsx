@@ -7,6 +7,7 @@ import { clearSeat, loadSeat, type Seat } from "../net/session";
 import { useRoom, type RemovedReason } from "../net/useRoom";
 import type { GameView, PublicEvent } from "../shared/protocol";
 import { ColorTable } from "./ColorTable";
+import { KitTable } from "./KitTable";
 import { gameTitle, Lobby } from "./Lobby";
 import { PokerTable } from "./PokerTable";
 import type { RulesTopic } from "./Rules";
@@ -19,8 +20,12 @@ const REMOVED_TEXT: Record<RemovedReason, { title: string; body: string }> = {
   replaced: { title: "Opened somewhere else", body: "This seat is now being played from another tab or device." },
 };
 
-function currentTurn(view: GameView | null): string | undefined {
+function currentTurn(view: GameView | null, myId: string): string | undefined {
   if (!view) return undefined;
+  if ("kit" in view) {
+    if (view.controls.length > 0 || view.playable.length > 0) return myId;
+    return view.seats.find((seat) => seat.acting)?.id;
+  }
   return view.game === "poker" ? view.currentPlayerId : view.currentTurnPlayerId;
 }
 
@@ -31,6 +36,9 @@ function soundFor(events: PublicEvent[]): Parameters<typeof playSound>[0] | null
   if (types.has("playerCalled") || types.has("playerRaised") || types.has("playerAllIn")) return "chips";
   if (types.has("cardDrawn") || types.has("cardsDrawn") || types.has("handStarted")) return "draw";
   if (types.has("playerTimedOut")) return "alert";
+  const noted = events.map((event) => event.sound).filter((sound) => typeof sound === "string").pop();
+  if (noted === "play" || noted === "draw" || noted === "chips" || noted === "win" || noted === "alert") return noted;
+  if (types.has("note")) return "play";
   return null;
 }
 
@@ -52,7 +60,11 @@ function LiveRoom({ seat, onRulesTopic }: { seat: Seat; onRulesTopic: (topic: Ru
   const ticking = room?.turn?.deadline !== undefined || room?.nextRoundAt !== undefined;
   const now = useNow(ticking, connection.clockOffset);
   const lastTurn = useRef<string | undefined>(undefined);
-  const topic: RulesTopic | undefined = view?.game ?? (room?.game === "poker" ? "poker" : room?.settings.colorMode === "action" ? "colorAction" : room ? "colorCards" : undefined);
+  const topic: RulesTopic | undefined = !room
+    ? undefined
+    : room.game === "colorCards"
+      ? room.settings.colorMode === "action" ? "colorAction" : "colorCards"
+      : room.game;
 
   useEffect(() => {
     onRulesTopic(topic);
@@ -64,7 +76,7 @@ function LiveRoom({ seat, onRulesTopic }: { seat: Seat; onRulesTopic: (topic: Ru
     if (sound) playSound(sound);
   }, [batch]);
 
-  const turn = room?.phase === "playing" ? currentTurn(view) : undefined;
+  const turn = room?.phase === "playing" ? currentTurn(view, myId) : undefined;
   useEffect(() => {
     if (turn === myId && lastTurn.current !== myId) {
       playSound("turn");
@@ -148,6 +160,8 @@ function LiveRoom({ seat, onRulesTopic }: { seat: Seat; onRulesTopic: (topic: Ru
           <Lobby room={room} myId={myId} connection={connection} />
           <p className="lobby-leave"><button className="ghost-button" type="button" onClick={() => setConfirmLeave(true)}>Leave room</button></p>
         </>
+      ) : "kit" in view ? (
+        <KitTable {...tableProps} view={view} />
       ) : view.game === "poker" ? (
         <PokerTable {...tableProps} view={view} />
       ) : (

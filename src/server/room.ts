@@ -47,6 +47,10 @@ import {
   type RoomSettings,
 } from "../shared/protocol";
 import type { GameEvent, GameId } from "../shared/types";
+import { checkOptions, defaultOptions, gameInfo } from "../games/catalog";
+import { kitModule } from "../games/kit/registry";
+import { kitAct, kitActors, kitAuto, kitCreate, kitLeave, kitNextRound, kitStatus, kitView } from "../games/kit/runtime";
+import type { KitState } from "../games/kit/types";
 
 export const LOBBY_DISCONNECT_GRACE_MS = 60_000;
 export const GAME_DISCONNECT_GRACE_MS = 5 * 60_000;
@@ -58,12 +62,13 @@ export const POKER_NEXT_HAND_MS = 9_000;
 export const COLOR_NEXT_ROUND_MS = 30_000;
 export const MISSED_TURNS_BEFORE_AWAY = 2;
 
-export type GameKind = "colorCards" | "colorAction" | "poker";
+export type GameKind = "colorCards" | "colorAction" | "poker" | "kit";
 
 export type GameState =
   | { kind: "colorCards"; state: ColorCardsState }
   | { kind: "colorAction"; state: ActionModeState }
-  | { kind: "poker"; state: PokerState };
+  | { kind: "poker"; state: PokerState }
+  | { kind: "kit"; gameId: string; state: KitState };
 
 export interface RoomPlayer {
   id: string;
@@ -90,7 +95,11 @@ export interface RoomData {
   /** gameStateId the running turn timer belongs to. */
   turnKey?: number;
   turnPlayerId?: string;
+  /** Everyone who may act now. More than one while players choose at the same time. */
+  turnActors?: string[];
   turnDeadline?: number;
+  /** Players who left a running match; their seats are played on autopilot. */
+  ghostIds?: string[];
   nextRoundAt?: number;
   matchWinnerIds?: string[];
   paused?: boolean;
@@ -230,7 +239,17 @@ export function authenticate(
 
 type EngineResult = { state: unknown; events: GameEvent[] } | { error: string };
 
-function currentPlayerId(game: GameState): string | undefined {
+function actorIds(game: GameState): string[] {
+  if (game.kind === "kit") {
+    const module = kitModule(game.gameId);
+    return module ? kitActors(module, game.state) : [];
+  }
+
+  const playerId = currentPlayerId(game);
+  return playerId ? [playerId] : [];
+}
+
+function currentPlayerId(game: Exclude<GameState, { kind: "kit" }>): string | undefined {
   if (game.kind === "poker") {
     return game.state.street === "showdown" ? undefined : game.state.pendingPlayerIds[0];
   }
@@ -245,7 +264,9 @@ function currentPlayerId(game: GameState): string | undefined {
 }
 
 /** Seats that still take turns in the match. */
-function seatedPlayerIds(game: GameState): string[] {
+function seatedPlayerIds(room: RoomData, game: GameState): string[] {
+  if (game.kind === "kit") return room.players.map((player) => player.id);
+
   if (game.kind === "poker") {
     return game.state.players
       .filter(
@@ -278,7 +299,14 @@ function toPublicEvent(event: GameEvent): PublicEvent {
   return { ...event };
 }
 
+function kitAutoResult(game: Extract<GameState, { kind: "kit" }>, playerId: string, rng: () => number): EngineResult {
+  const module = kitModule(game.gameId);
+  return module ? kitAuto(module, game.state, playerId, rng) : { error: "Unknown game." };
+}
+
 function timeoutResult(game: GameState, playerId: string, rng: () => number): EngineResult {
+  if (game.kind === "kit") return kitAutoResult(game, playerId, rng);
+
   if (game.kind === "colorCards") {
     return applyColorCardsAction(game.state, playerId, timeoutActionForColorCards(), rng);
   }
@@ -291,14 +319,22 @@ function timeoutResult(game: GameState, playerId: string, rng: () => number): En
 }
 
 /** Away players are passed over: no draw in Color Cards, check or fold in Poker. */
-function awayResult(game: GameState, playerId: string): EngineResult {
+function awayResult(game: GameState, playerId: string, rng: () => number): EngineResult {
+  if (game.kind === "kit") return kitAutoResult(game, playerId, rng);
   if (game.kind === "colorCards") return skipColorCardsTurn(game.state, playerId);
   if (game.kind === "colorAction") return skipActionModeTurn(game.state, playerId);
   return applyPokerAction(game.state, playerId, timeoutActionForPoker(game.state, playerId));
 }
 
-function leaveResult(room: RoomData, playerId: string): EngineResult {
+function leaveResult(room: RoomData, playerId: string, rng: () => number): EngineResult {
   const game = room.match!;
+
+  if (game.kind === "kit") {
+    const module = kitModule(game.gameId);
+    if (module?.leave) return kitLeave(module, game.state, playerId, rng);
+    room.ghostIds = [...(room.ghostIds ?? []), playerId];
+    return { state: game.state, events: [] };
+  }
 
   if (game.kind === "poker") return playerLeavesPokerGame(game.state, playerId);
   if (game.kind === "colorAction") return playerLeavesActionModeGame(game.state, playerId);
@@ -313,6 +349,10 @@ export function viewForPlayer(room: RoomData, playerId: string): GameView | null
   if (!game || room.phase === "lobby") return null;
 
   try {
+    if (game.kind === "kit") {
+      const module = kitModule(game.gameId);
+      return module ? kitView(module, game.state, playerId) : null;
+    }
     if (game.kind === "colorCards") return viewForColorCards(game.state, playerId);
     if (game.kind === "colorAction") return viewForActionMode(game.state, playerId);
     return viewForPoker(game.state, playerId);
@@ -328,6 +368,7 @@ export function viewForPlayer(room: RoomData, playerId: string): GameView | null
 function clearTurn(room: RoomData): void {
   room.turnKey = undefined;
   room.turnPlayerId = undefined;
+  room.turnActors = undefined;
   room.turnDeadline = undefined;
 }
 
@@ -355,7 +396,16 @@ function updatePhase(room: RoomData, now: number, out: Outcome): void {
   const game = room.match;
   if (!game || (room.phase !== "playing" && room.phase !== "roundEnd")) return;
 
-  if (game.kind === "colorCards") {
+  if (game.kind === "kit") {
+    const module = kitModule(game.gameId);
+    const status = module ? kitStatus(module, game.state) : undefined;
+
+    if (status?.phase === "finished") {
+      finishMatch(room, status.winnerIds, now, out);
+    } else if (status?.phase === "roundEnd" && room.phase === "playing") {
+      endRound(room, now, status.delayMs, out);
+    }
+  } else if (game.kind === "colorCards") {
     const state = game.state;
     const active = state.players.filter((player) => player.status === "active");
 
@@ -390,17 +440,16 @@ function updatePhase(room: RoomData, now: number, out: Outcome): void {
  * starts the turn timer for whoever is up next.
  */
 function advance(room: RoomData, deps: RoomDeps, out: Outcome): void {
-  for (let guard = 0; guard < 200; guard += 1) {
+  for (let guard = 0; guard < 600; guard += 1) {
     updatePhase(room, deps.now, out);
 
     const game = room.match;
     if (!game || room.phase !== "playing") return;
 
-    const playerId = currentPlayerId(game);
-    if (!playerId) return;
+    const actors = actorIds(game);
+    if (actors.length === 0) return;
 
-    const player = room.players.find((candidate) => candidate.id === playerId);
-    const someonePresent = seatedPlayerIds(game).some((id) =>
+    const someonePresent = seatedPlayerIds(room, game).some((id) =>
       room.players.some((candidate) => candidate.id === id && !candidate.away),
     );
 
@@ -414,20 +463,36 @@ function advance(room: RoomData, deps: RoomDeps, out: Outcome): void {
 
     room.paused = false;
 
-    if (!player || player.away) {
-      if (!commit(room, awayResult(game, playerId), out)) return;
+    // Seats nobody is sitting at, and away players, are played for them.
+    const absent = actors.find((id) => {
+      const player = room.players.find((candidate) => candidate.id === id);
+      return !player || player.away;
+    });
+
+    if (absent) {
+      if (!commit(room, awayResult(game, absent, deps.rng), out)) return;
       continue;
     }
 
     const stateId = game.state.gameStateId;
 
-    if (room.turnKey !== stateId || room.turnPlayerId !== playerId) {
+    if (room.turnKey !== stateId) {
+      // While several players choose at once, one of them finishing does not restart the clock.
+      const sameStage =
+        actors.length > 0 &&
+        (room.turnActors?.length ?? 0) > 1 &&
+        room.turnDeadline !== undefined &&
+        actors.every((id) => room.turnActors!.includes(id));
+
       room.turnKey = stateId;
-      room.turnPlayerId = playerId;
-      room.turnDeadline =
-        room.settings.turnTimerSeconds > 0
-          ? deps.now + room.settings.turnTimerSeconds * 1000
-          : undefined;
+      room.turnPlayerId = actors[0];
+      room.turnActors = actors;
+      if (!sameStage) {
+        room.turnDeadline =
+          room.settings.turnTimerSeconds > 0
+            ? deps.now + room.settings.turnTimerSeconds * 1000
+            : undefined;
+      }
       out.changed = true;
     }
 
@@ -439,7 +504,10 @@ function startNextRound(room: RoomData, deps: RoomDeps, out: Outcome): void {
   const game = room.match;
   if (!game || room.phase !== "roundEnd") return;
 
-  if (game.kind === "colorCards") {
+  if (game.kind === "kit") {
+    const module = kitModule(game.gameId);
+    if (!module || !commit(room, kitNextRound(module, game.state, deps.rng), out)) return;
+  } else if (game.kind === "colorCards") {
     game.state = startNextColorCardsRound(game.state, deps.rng);
     out.events.push({ type: "roundStarted", roundNumber: game.state.roundNumber });
   } else if (game.kind === "poker") {
@@ -493,7 +561,7 @@ function removePlayer(
   if (index < 0) return;
 
   if (room.match && (room.phase === "playing" || room.phase === "roundEnd")) {
-    commit(room, leaveResult(room, playerId), out);
+    commit(room, leaveResult(room, playerId, deps.rng), out);
   }
 
   const [player] = room.players.splice(index, 1);
@@ -516,6 +584,16 @@ function removePlayer(
 
   if (room.turnPlayerId === playerId) clearTurn(room);
   updateEmptySince(room, deps.now);
+
+  // A kit match cannot go on once too few people are left at the table.
+  if (
+    room.match?.kind === "kit" &&
+    (room.phase === "playing" || room.phase === "roundEnd") &&
+    room.players.length < Math.min(gameInfo(room.game)?.min ?? 2, 2)
+  ) {
+    finishMatch(room, room.players.map((candidate) => candidate.id), deps.now, out);
+  }
+
   advance(room, deps, out);
 }
 
@@ -559,13 +637,30 @@ export function playerDisconnected(room: RoomData, playerId: string, deps: RoomD
 // ---------------------------------------------------------------------------
 
 function startGame(room: RoomData, deps: RoomDeps, out: Outcome): Outcome {
-  if (room.players.length < 2) {
-    return fail("notEnoughPlayers", "At least two players are needed to start.");
+  const info = gameInfo(room.game);
+  const needed = info?.min ?? 2;
+
+  if (room.players.length < needed) {
+    return fail(
+      "notEnoughPlayers",
+      needed === 1 ? "Nobody is here to play." : `${info?.name ?? "This game"} needs ${needed === info?.max ? "exactly" : "at least"} ${needed} players.`,
+    );
+  }
+  if (info && room.players.length > info.max) {
+    return fail("tooManyPlayers", `${info.name} takes at most ${info.max} players.`);
   }
 
   const seats = room.players.map((player) => ({ id: player.id, name: player.name }));
+  room.ghostIds = undefined;
+  const module = info?.engine === "kit" ? kitModule(room.game) : undefined;
 
-  if (room.game === "poker") {
+  if (info?.engine === "kit") {
+    if (!module) return fail("unknownGame", "That game is not available yet.");
+    const options = { ...defaultOptions(room.game), ...(room.settings.gameOptions ?? {}) };
+    const created = kitCreate(module, seats, options, deps.rng);
+    room.match = { kind: "kit", gameId: room.game, state: created.state };
+    out.events.push(...created.events.map(toPublicEvent));
+  } else if (room.game === "poker") {
     room.match = {
       kind: "poker",
       state: createPokerGame(
@@ -617,7 +712,7 @@ function startGame(room: RoomData, deps: RoomDeps, out: Outcome): Outcome {
 function gameAction(
   room: RoomData,
   playerId: string,
-  message: Extract<ClientMessage, { type: "playCard" | "drawCard" | "endTurn" | "poker" }>,
+  message: Extract<ClientMessage, { type: "playCard" | "drawCard" | "endTurn" | "poker" | "kit" }>,
   deps: RoomDeps,
   out: Outcome,
 ): Outcome {
@@ -633,7 +728,19 @@ function gameAction(
 
   let result: EngineResult;
 
-  if (message.type === "poker") {
+  if (message.type === "kit" || game.kind === "kit") {
+    const module = game.kind === "kit" ? kitModule(game.gameId) : undefined;
+    if (message.type !== "kit" || game.kind !== "kit" || !module) {
+      return fail("wrongGame", "That action is not part of this game.");
+    }
+    result = kitAct(
+      module,
+      game.state,
+      playerId,
+      { action: message.action, cards: message.cards, value: message.value },
+      deps.rng,
+    );
+  } else if (message.type === "poker") {
     if (game.kind !== "poker") return fail("wrongGame", "That action is not part of this game.");
     result = applyPokerAction(
       game.state,
@@ -717,10 +824,22 @@ export function handleMessage(
         if (message.maxPlayers < room.players.length) {
           return fail("tooSmall", "There are already more players than that in the room.");
         }
+        const info = gameInfo(room.game);
+        if (info && (message.maxPlayers < info.min || message.maxPlayers > info.max)) {
+          return fail("badSize", info.min === info.max ? `${info.name} is played by exactly ${info.min}.` : `${info.name} takes ${info.min} to ${info.max} players.`);
+        }
         room.maxPlayers = message.maxPlayers;
       }
 
-      room.settings = { ...room.settings, ...message.settings };
+      const patch = { ...message.settings };
+
+      if (patch.gameOptions) {
+        const options = checkOptions(room.game, patch.gameOptions);
+        if (!options) return fail("badSettings", "Those options are not available for this game.");
+        patch.gameOptions = { ...(room.settings.gameOptions ?? {}), ...options };
+      }
+
+      room.settings = { ...room.settings, ...patch };
       out.changed = true;
       return out;
     }
@@ -755,6 +874,7 @@ export function handleMessage(
       room.matchWinnerIds = undefined;
       room.finishedAt = undefined;
       room.paused = false;
+      room.ghostIds = undefined;
       clearTurn(room);
       for (const candidate of room.players) {
         candidate.away = false;
@@ -771,7 +891,8 @@ export function handleMessage(
     case "playCard":
     case "drawCard":
     case "endTurn":
-    case "poker": {
+    case "poker":
+    case "kit": {
       const result = gameAction(room, playerId, message, deps, out);
       // Coming back from away is kept even when the action itself was refused.
       if (result.error && out.changed) {
@@ -799,11 +920,12 @@ export function tick(room: RoomData, deps: RoomDeps): Outcome {
     room.turnDeadline !== undefined &&
     now >= room.turnDeadline
   ) {
-    const playerId = currentPlayerId(room.match);
+    const waitingFor = room.turnActors ?? (room.turnPlayerId ? [room.turnPlayerId] : []);
 
-    if (playerId && playerId === room.turnPlayerId) {
+    for (const playerId of waitingFor) {
+      if (room.phase !== "playing" || !actorIds(room.match).includes(playerId)) continue;
       const player = room.players.find((candidate) => candidate.id === playerId);
-      commit(room, timeoutResult(room.match, playerId, deps.rng), out);
+      if (!commit(room, timeoutResult(room.match, playerId, deps.rng), out)) continue;
       out.events.push({ type: "playerTimedOut", playerId });
 
       if (player) {
@@ -918,6 +1040,7 @@ export function publicRoom(room: RoomData, now: number): PublicRoom {
       room.phase === "playing" && room.turnPlayerId
         ? {
             playerId: room.turnPlayerId,
+            playerIds: room.turnActors,
             deadline: room.turnDeadline,
             seconds: room.settings.turnTimerSeconds,
           }

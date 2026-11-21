@@ -156,6 +156,11 @@ export function describeEvents(events: PublicEvent[], nameOf: (id: string) => st
       case "riverDealt":
         lines.push("The river.");
         break;
+      case "note": {
+        const text = field<string>(event, "text");
+        if (text) lines.push(text);
+        break;
+      }
       case "potAwarded":
         lines.push(`${winners(event)} won the pot.`);
         break;
@@ -213,10 +218,11 @@ interface Standing {
 
 interface MatchEndProps extends TableProps {
   standings: Standing[];
+  note?: string;
 }
 
 /** The end-of-match sheet shared by every game. */
-export function MatchEnd({ room, myId, connection, onLeave, standings }: MatchEndProps) {
+export function MatchEnd({ room, myId, connection, onLeave, standings, note }: MatchEndProps) {
   const [hidden, setHidden] = useState(false);
   const winners = room.matchWinnerIds ?? [];
   const iWon = winners.includes(myId);
@@ -241,6 +247,7 @@ export function MatchEnd({ room, myId, connection, onLeave, standings }: MatchEn
         <div className="result-burst" aria-hidden="true">{iWon ? "🏆" : "✦"}</div>
         <p className="eyebrow"><span className="eyebrow-dot" /> Match over</p>
         <h2 className="result-title">{title}</h2>
+        {note ? <p className="result-wait">{note}</p> : null}
         <ol className="standings">
           {standings.map((entry, index) => (
             <li key={entry.id} className={winners.includes(entry.id) ? "is-winner" : ""}>

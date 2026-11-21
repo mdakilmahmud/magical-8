@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QrCode } from "../components/QrCode";
 import { Avatar } from "../components/Timer";
+import { defaultOptions, gameInfo } from "../games/catalog";
 import type { RoomConnection } from "../net/useRoom";
 import { SETTING_CHOICES, type PublicRoom, type RoomSettings } from "../shared/protocol";
 
@@ -10,8 +11,12 @@ const FORMAT_LABEL = { lastStanding: "Last player standing", handLimit: "Set num
 const MODE_LABEL = { classic: "Classic Eights", action: "Action" } as const;
 
 export function gameTitle(room: PublicRoom): string {
-  if (room.game === "poker") return "Texas Hold’em";
-  return room.settings.colorMode === "action" ? "Color Cards · Action" : "Color Cards · Classic";
+  if (room.game === "colorCards") return room.settings.colorMode === "action" ? "Color Cards · Action" : "Color Cards · Classic";
+  return gameInfo(room.game)?.name ?? "Card game";
+}
+
+function kitOptions(room: PublicRoom): Record<string, string | number> {
+  return { ...defaultOptions(room.game), ...(room.settings.gameOptions ?? {}) };
 }
 
 interface ChoiceProps<Value extends string | number> {
@@ -50,7 +55,14 @@ function settingsSummary(room: PublicRoom): Array<[label: string, value: string]
   const s = room.settings;
   const rows: Array<[string, string]> = [];
 
-  if (room.game === "poker") {
+  const info = gameInfo(room.game);
+
+  if (info?.engine === "kit") {
+    const chosen = kitOptions(room);
+    for (const option of info.options) {
+      rows.push([option.label, option.choices.find((choice) => choice.value === chosen[option.key])?.label ?? String(chosen[option.key])]);
+    }
+  } else if (room.game === "poker") {
     rows.push(["Starting chips", s.startingChips.toLocaleString()]);
     rows.push(["Blinds", `${s.smallBlind} / ${s.smallBlind * 2}`]);
     rows.push(["Match", s.pokerFormat === "handLimit" ? `${s.handLimit} hands` : FORMAT_LABEL.lastStanding]);
@@ -66,10 +78,23 @@ function settingsSummary(room: PublicRoom): Array<[label: string, value: string]
 
 function SettingsEditor({ room, change }: { room: PublicRoom; change: (patch: Partial<RoomSettings>) => void }) {
   const s = room.settings;
+  const info = gameInfo(room.game);
+  const chosen = kitOptions(room);
 
   return (
     <div className="settings-grid">
-      {room.game === "colorCards" ? (
+      {info?.engine === "kit" ? (
+        info.options.map((option) => (
+          <Choice
+            key={option.key}
+            label={option.label}
+            value={chosen[option.key]}
+            choices={option.choices.map((choice) => choice.value)}
+            format={(value) => option.choices.find((choice) => choice.value === value)?.label ?? String(value)}
+            onChange={(value) => change({ gameOptions: { [option.key]: value } })}
+          />
+        ))
+      ) : room.game === "colorCards" ? (
         <>
           <Choice
             label="Rules"
@@ -160,6 +185,10 @@ export function Lobby({ room, myId, connection }: LobbyProps) {
   const live = connection.connection === "connected";
   const joinUrl = `${window.location.origin}/join/${room.pin}`;
   const canShare = typeof navigator.share === "function";
+  const info = gameInfo(room.game);
+  const minPlayers = info?.min ?? 2;
+  const maxSeats = info?.max ?? 8;
+  const missing = minPlayers - room.players.length;
 
   async function copy(kind: "pin" | "link") {
     try {
@@ -185,7 +214,7 @@ export function Lobby({ room, myId, connection }: LobbyProps) {
       ? "Connecting to live room…"
       : "Connection lost · reconnecting…"
     : isOwner
-      ? room.players.length < 2
+      ? missing > 0
         ? "Live · waiting for friends to join…"
         : "Live · start when everyone is in"
       : "Live · waiting for the host to start…";
@@ -224,14 +253,14 @@ export function Lobby({ room, myId, connection }: LobbyProps) {
                 <button
                   type="button"
                   aria-label="Fewer seats"
-                  disabled={!live || room.maxPlayers <= Math.max(2, room.players.length)}
+                  disabled={!live || room.maxPlayers <= Math.max(minPlayers, room.players.length, 1)}
                   onClick={() => connection.send({ type: "updateSettings", settings: {}, maxPlayers: room.maxPlayers - 1 })}
                 >−</button>
                 <strong aria-live="polite">{room.players.length} / {room.maxPlayers}</strong>
                 <button
                   type="button"
                   aria-label="More seats"
-                  disabled={!live || room.maxPlayers >= 8}
+                  disabled={!live || room.maxPlayers >= maxSeats}
                   onClick={() => connection.send({ type: "updateSettings", settings: {}, maxPlayers: room.maxPlayers + 1 })}
                 >+</button>
               </span>
@@ -281,7 +310,8 @@ export function Lobby({ room, myId, connection }: LobbyProps) {
               ))}
             </dl>
           )}
-          {room.game === "poker" ? <p className="setting-hint">Play chips only. Chips have no cash value.</p> : null}
+          {info?.lobbyNote ? <p className="setting-hint">{info.lobbyNote}</p> : null}
+          {info?.chips ? <p className="setting-hint">Play chips only. Chips have no cash value.</p> : null}
         </div>
 
         <div className={`lobby-status ${live ? "connected" : connection.connection === "connecting" ? "connecting" : "disconnected"}`} role="status">
@@ -289,8 +319,8 @@ export function Lobby({ room, myId, connection }: LobbyProps) {
         </div>
         {connection.error ? <p className="form-error" role="alert">{connection.error}</p> : null}
         {isOwner ? (
-          <button className="start-game-button" type="button" onClick={() => connection.send({ type: "startGame" })} disabled={room.players.length < 2 || !live}>
-            <span>{room.players.length < 2 ? "Waiting for one more player" : "Start game"}</span><span aria-hidden="true">→</span>
+          <button className="start-game-button" type="button" onClick={() => connection.send({ type: "startGame" })} disabled={missing > 0 || !live}>
+            <span>{missing > 0 ? `Waiting for ${missing === 1 ? "one more player" : `${missing} more players`}` : "Start game"}</span><span aria-hidden="true">→</span>
           </button>
         ) : null}
       </div>

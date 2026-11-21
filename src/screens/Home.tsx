@@ -1,12 +1,34 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { kitModule } from "../games/kit/registry";
 import { navigate } from "../lib/router";
 import { createRoom, joinRoom, roomInfo, type RoomInfo } from "../net/api";
 import { lastActivePin, loadSeat, rememberName, savedName, saveSeat } from "../net/session";
+import { GAMES, gameInfo, type GameInfo } from "../games/catalog";
 import type { GameId } from "../shared/types";
 
 type FormMode = "create" | "join";
 
-const GAME_NAME: Record<GameId, string> = { poker: "Texas Hold’em", colorCards: "Color Cards" };
+const MORE_GAMES = GAMES.filter((game) => game.engine === "kit" && kitModule(game.id));
+
+const GAME_MARK: Partial<Record<GameId, string>> = {
+  callBridge: "♠",
+  twentyNine: "29",
+  hearts: "♥",
+  spades: "♠",
+  rummy: "♦",
+  teenPatti: "3",
+  blackjack: "21",
+  bluff: "?",
+};
+
+function playersLabel(game: GameInfo): string {
+  if (game.min === game.max) return `${game.min} players`;
+  return `${game.min}–${game.max} players`;
+}
+
+function gameName(id: string): string {
+  return gameInfo(id)?.name ?? "Card game";
+}
 
 function cleanName(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -22,8 +44,13 @@ export function Home() {
   const [error, setError] = useState("");
   const [resumePin] = useState(lastActivePin);
 
+  const selectedInfo = selectedGame ? gameInfo(selectedGame) : undefined;
+  const minSeats = Math.max(selectedInfo?.min ?? 2, 1);
+  const maxSeats = selectedInfo?.max ?? 8;
+  const seats = Math.min(maxSeats, Math.max(minSeats, playerCount));
+
   function changePlayerCount(amount: number) {
-    setPlayerCount((current) => Math.min(8, Math.max(2, current + amount)));
+    setPlayerCount(Math.min(maxSeats, Math.max(minSeats, seats + amount)));
   }
 
   async function submit(event: FormEvent) {
@@ -48,7 +75,7 @@ export function Home() {
     setBusy(true);
     setError("");
     try {
-      const { seat } = formMode === "create" && selectedGame ? await createRoom(selectedGame, playerCount, name) : await joinRoom(pin, name);
+      const { seat } = formMode === "create" && selectedGame ? await createRoom(selectedGame, seats, name) : await joinRoom(pin, name);
       rememberName(name);
       saveSeat(seat);
       navigate(`/room/${seat.pin}`);
@@ -94,25 +121,45 @@ export function Home() {
           <span className="tile-footer"><span>2–8 PLAYERS</span><span>PLAY CHIPS ONLY</span></span>
         </button>
         <button className={`game-tile cards-tile ${selectedGame === "colorCards" && formMode === "create" ? "selected" : ""}`} type="button" aria-pressed={selectedGame === "colorCards"} onClick={() => pick("colorCards")}>
-          <span className="tile-topline"><span className="tile-kicker">THE COLORFUL ONE</span><span className="tile-arrow" aria-hidden="true">↗</span></span>
+          <span className="tile-topline"><span className="tile-kicker">CRAZY EIGHTS</span><span className="tile-arrow" aria-hidden="true">↗</span></span>
           <span className="color-art" aria-hidden="true"><span className="color-card color-card-red">8</span><span className="color-card color-card-yellow">8</span><span className="color-card color-card-blue">8</span></span>
           <span className="tile-copy"><span className="tile-title">Color Cards</span><span className="tile-description">Match, switch it up, and smile.</span></span>
           <span className="tile-footer"><span>2–8 PLAYERS</span><span>CLASSIC OR ACTION</span></span>
         </button>
       </div>
 
+      <div className="more-games" role="group" aria-label="More games">
+        {MORE_GAMES.map((game) => (
+          <button
+            key={game.id}
+            type="button"
+            className={`mini-tile ${selectedGame === game.id && formMode === "create" ? "selected" : ""}`}
+            aria-pressed={selectedGame === game.id}
+            onClick={() => pick(game.id)}
+          >
+            <span className="mini-art" aria-hidden="true">{GAME_MARK[game.id] ?? "♠"}</span>
+            <span className="mini-copy">
+              <span className="tile-kicker">{game.group.toUpperCase()}</span>
+              <span className="mini-title">{game.name}</span>
+              <span className="tile-description">{game.tagline}</span>
+            </span>
+            <span className="mini-players">{playersLabel(game)}</span>
+          </button>
+        ))}
+      </div>
+
       {showForm ? (
         <form className="room-form" aria-label={formMode === "create" ? "Create a game room" : "Join a game room"} onSubmit={submit} noValidate>
           <div className="form-heading">
             <div><p className="step-label">02 <span>— {formMode === "create" ? "SET THE TABLE" : "JOIN THE TABLE"}</span></p><h2>{formMode === "create" ? "Your game night starts here" : "Your friends saved you a seat"}</h2></div>
-            {formMode === "create" && selectedGame ? <span className="selected-game-pill"><span className={`pill-dot ${selectedGame}`} />{GAME_NAME[selectedGame]}</span> : null}
+            {formMode === "create" && selectedGame ? <span className="selected-game-pill"><span className={`pill-dot ${selectedGame}`} />{gameName(selectedGame)}</span> : null}
           </div>
 
           {formMode === "create" ? (
             <>
               <div className="form-grid">
-                <div className="player-count-group"><div className="field-heading"><span className="field-label">Room size</span><span className="field-hint">2 to 8 players</span></div>
-                  <div className="stepper" role="group" aria-label="Maximum players"><button type="button" aria-label="Decrease player limit" onClick={() => changePlayerCount(-1)} disabled={playerCount <= 2}>−</button><output aria-live="polite">{playerCount}<small> players</small></output><button type="button" aria-label="Increase player limit" onClick={() => changePlayerCount(1)} disabled={playerCount >= 8}>+</button></div>
+                <div className="player-count-group"><div className="field-heading"><span className="field-label">Room size</span><span className="field-hint">{minSeats === maxSeats ? `Exactly ${minSeats} players` : `${minSeats} to ${maxSeats} players`}</span></div>
+                  <div className="stepper" role="group" aria-label="Maximum players"><button type="button" aria-label="Decrease player limit" onClick={() => changePlayerCount(-1)} disabled={seats <= minSeats}>−</button><output aria-live="polite">{seats}<small> {seats === 1 ? "player" : "players"}</small></output><button type="button" aria-label="Increase player limit" onClick={() => changePlayerCount(1)} disabled={seats >= maxSeats}>+</button></div>
                 </div>
                 <div className="name-field"><label className="field-label" htmlFor="player-name">Your name</label><input id="player-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" placeholder="What should we call you?" value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></div>
               </div>
@@ -209,7 +256,7 @@ export function JoinScreen({ pin }: { pin: string }) {
       <form className="room-form" aria-label="Join a game room" onSubmit={submit} noValidate>
         <div className="form-heading">
           <div><p className="step-label">ROOM <span>— {pin}</span></p><h2>Your friends saved you a seat</h2></div>
-          <span className="selected-game-pill"><span className={`pill-dot ${info.game}`} />{GAME_NAME[info.game]} · {info.playerCount}/{info.maxPlayers}</span>
+          <span className="selected-game-pill"><span className={`pill-dot ${info.game}`} />{gameName(info.game)} · {info.playerCount}/{info.maxPlayers}</span>
         </div>
         {started || full ? (
           <>

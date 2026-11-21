@@ -514,3 +514,38 @@ button.card.is-playable:hover { transform: translateY(-18px); }
   .card.is-playable, button.card.is-playable:hover { transform: none; }
   .draw-pile.is-ready .card { animation: none; }
 }
+
+/* Kit games: one table drawn from the game's own description. */
+.card.is-selected { transform: translateY(-14px); box-shadow: 0 0 0 3px #8fd0ff, 0 10px 22px rgba(143, 208, 255, 0.3); }
+.kit-seat { min-width: 104px; flex-basis: 104px; }
+.kit-seat-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.kit-group { display: inline-flex; }
+.kit-group .card + .card { margin-left: calc(var(--w) * -0.55); }
+.my-area > .kit-seat-cards { justify-content: flex-start; padding: 2px 4px; }
+.team-dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #8fd0ff; }
+.team-dot.team-1 { background: #f0a36b; }
+.kit-zones { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 18px; min-height: 96px; }
+.kit-zone { display: grid; justify-items: center; gap: 6px; }
+.kit-zone-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.kit-played { display: grid; justify-items: center; gap: 3px; animation: pop-in 240ms ease-out; }
+.kit-played small { max-width: 64px; overflow: hidden; color: #cdbfd1; font-size: 0.62rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.kit-controls { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 8px; }
+.kit-controls > .action-button { min-width: 112px; flex: 1 1 112px; }
+.kit-choice { display: grid; width: 100%; gap: 6px; margin: 0; padding: 0; border: 0; }
+.kit-choice legend { margin: 0 auto 4px; color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+.kit-choice-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.kit-choice-options .ghost-button { min-width: 44px; min-height: 40px; padding: 0 12px; }
+.kit-choice-options .ghost-button:disabled { opacity: 0.45; }
+.kit-amount { display: grid; width: 100%; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.kit-amount label { display: grid; gap: 4px; color: var(--muted); font-size: 0.76rem; text-align: left; }
+.kit-amount label b { color: var(--gold); }
+.kit-amount input { width: 100%; accent-color: var(--gold); }
+.kit-summary { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.kit-summary th, .kit-summary td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.kit-summary th:first-child { text-align: left; }
+.kit-summary thead th { color: var(--muted); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.kit-summary tr.is-me th, .kit-summary tr.is-me td { color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-played { animation: none; }
+}

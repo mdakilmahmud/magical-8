@@ -90,11 +90,13 @@ interface CardProps {
   dimmed?: boolean;
   /** Marks the card just drawn. */
   fresh?: boolean;
+  /** Picked as part of a move that is not sent yet. */
+  selected?: boolean;
   size?: "sm" | "md" | "lg";
 }
 
-function stateClasses({ playable, dimmed, fresh, size = "md" }: CardProps): string {
-  return [`card-${size}`, playable ? "is-playable" : "", dimmed ? "is-dimmed" : "", fresh ? "is-fresh" : ""]
+function stateClasses({ playable, dimmed, fresh, selected, size = "md" }: CardProps): string {
+  return [`card-${size}`, playable ? "is-playable" : "", dimmed ? "is-dimmed" : "", fresh ? "is-fresh" : "", selected ? "is-selected" : ""]
     .filter(Boolean)
     .join(" ");
 }
@@ -128,7 +130,11 @@ export function FaceCard({ card, ...props }: CardProps & { card: PlayingCard }) 
   const red = card.suit === "hearts" || card.suit === "diamonds";
 
   return (
-    <CardShell className={`card face-card ${red ? "is-red" : ""} ${stateClasses(props)}`} label={describeCard(card)}>
+    <CardShell
+      className={`card face-card ${red ? "is-red" : ""} ${stateClasses(props)}`}
+      label={`${describeCard(card)}${props.selected ? ", selected" : props.playable ? ", playable" : ""}`}
+      onClick={props.onClick}
+    >
       <span className="card-index" aria-hidden="true">
         <b>{card.rank}</b>
         <i>{SUIT_SYMBOL[card.suit]}</i>

@@ -1,4 +1,6 @@
-export type GameId = "colorCards" | "poker";
+import type { GameId } from "../games/catalog";
+
+export type { GameId };
 
 export type Suit = "clubs" | "diamonds" | "hearts" | "spades";
 
