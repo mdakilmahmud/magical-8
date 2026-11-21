@@ -34,6 +34,7 @@ button:disabled { cursor: not-allowed; }
   position: relative;
   min-height: 100vh;
   overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   background:
     radial-gradient(ellipse at 14% 5%, rgba(108, 65, 129, 0.23), transparent 33rem),
