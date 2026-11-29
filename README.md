@@ -1,32 +1,61 @@
-# React + TypeScript + Vite
+# Magical 8
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Online card-game rooms in the browser. One player creates a room, friends join with the six-digit PIN or the QR code, and the server deals and checks every move. Nobody can see another player's hand.
 
-Currently, two official plugins are available:
+## Games
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Group | Games |
+| --- | --- |
+| Shedding | Crazy Eights (Color Cards), Color Cards Action, President, Bluff |
+| Trick-taking | Call Bridge, Twenty-Nine, Hearts, Spades |
+| Rummy | Rummy, Gin Rummy |
+| Betting (play chips only) | Texas Hold'em, Omaha, Five-Card Draw, Teen Patti, Blackjack |
+| Family | Go Fish, Old Maid, War |
 
-## React Compiler
+Every game uses the normal table rules. The full rules are in the app under **How to play**.
+Chips have no cash value. Nothing can be bought, won or cashed out.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it on your computer (Windows, macOS or Linux)
 
-## Expanding the Oxlint configuration
+1. Install Node.js 20 or newer from https://nodejs.org.
+2. Open a terminal in this folder (for example `D:\Magical 8`).
+3. Run:
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+   ```
+   npm install
+   npm run dev
+   ```
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+4. Open http://localhost:5173. To play with others on the same Wi-Fi, run `npm run dev -- --host` and share the address it prints.
+
+## Put it online
+
+The server runs on Cloudflare Workers with Durable Objects (the free plan is enough).
+
+```
+npx wrangler login
+npm run build
+npx wrangler deploy
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Wrangler prints the public address. Share it, create a room and send the PIN.
+
+## Checks
+
+```
+npm run test -- --run   # rules and room tests
+npm run lint
+npm run build
+```
+
+## Where things are
+
+- `src/games/` – one folder per game; `catalog.ts` lists them, `rulesText.ts` holds the rules shown in the app.
+- `src/games/kit/` – the shared game runtime and tests.
+- `src/server/room.ts` – rooms, PINs, seats, timers, reconnects.
+- `worker/index.ts` – the Cloudflare Worker and Durable Object.
+- `src/screens/` – the screens: home, lobby, tables, rules.
+
+### Adding a game
+
+Write a module that implements `KitModule` (see `src/games/kit/types.ts`), add it to `src/games/kit/registry.ts`, add an entry to `src/games/catalog.ts` and its rules to `src/games/rulesText.ts`. The generic table screen draws it, and the tests in `src/games/kit/kit.test.ts` play it through with bots automatically.

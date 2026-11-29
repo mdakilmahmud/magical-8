@@ -181,7 +181,7 @@ export function KitTable(props: TableProps & { view: KitView }) {
               {mySeat?.tags?.map((tag) => <span className="seat-status" key={tag}>{tag}</span>)}
             </strong>
             <span>
-              {[mySeat?.chips !== undefined ? `${mySeat.chips.toLocaleString()} chips` : "", mySeat?.score, mySeat?.line].filter(Boolean).join(" · ")}
+              {[mySeat?.chips !== undefined ? `${mySeat.chips.toLocaleString()} chips` : "", view.hand.length === 0 && mySeat?.count !== undefined ? `${mySeat.count} ${mySeat.count === 1 ? "card" : "cards"}` : "", mySeat?.score, mySeat?.line].filter(Boolean).join(" · ")}
             </span>
           </div>
         </div>

@@ -244,7 +244,7 @@ export function MatchEnd({ room, myId, connection, onLeave, standings, note }: M
   return (
     <Modal title="Match results">
       <div className="result-sheet">
-        <div className="result-burst" aria-hidden="true">{iWon ? "🏆" : "✦"}</div>
+        <div className="result-burst" aria-hidden="true">{iWon ? "★" : "✦"}</div>
         <p className="eyebrow"><span className="eyebrow-dot" /> Match over</p>
         <h2 className="result-title">{title}</h2>
         {note ? <p className="result-wait">{note}</p> : null}
