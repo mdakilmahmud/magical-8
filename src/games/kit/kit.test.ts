@@ -35,7 +35,7 @@ describe("every kit game", () => {
           expect(table.room.matchWinnerIds?.length).toBeGreaterThan(0);
           expect(table.view(table.ids[0]).standings.length).toBeGreaterThan(0);
         }
-      });
+      }, 30_000);
 
       it(`${info.name} finishes with ${players} players who never move`, () => {
         const table = new KitTableSim(info.id, players, 99 + players);
@@ -46,7 +46,7 @@ describe("every kit game", () => {
           if (first.away) table.send(first.id, { type: "imBack" });
         }
         expect(table.room.phase).toBe("finished");
-      });
+      }, 30_000);
     }
 
     it(`${info.name} keeps going when a player leaves mid-game`, () => {

@@ -11,6 +11,7 @@ import { rummy } from "../rummy/game";
 import { spades } from "../spades/game";
 import { teenPatti } from "../teenpatti/game";
 import { twentyNine } from "../twentynine/game";
+import { uno } from "../uno/game";
 import { war } from "../war/game";
 import type { KitModule } from "./types";
 
@@ -31,6 +32,7 @@ export const KIT_MODULES: Record<string, KitModule<any>> = {
   goFish,
   oldMaid,
   war,
+  uno,
 };
 
 export function kitModule(id: string): KitModule | undefined {

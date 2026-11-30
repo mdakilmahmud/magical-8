@@ -20,6 +20,10 @@ export interface KitCardView {
   id: string;
   rank?: Rank;
   suit?: Suit;
+  /** Color-deck games (Uno) use color and kind instead of rank and suit. */
+  color?: "red" | "yellow" | "green" | "blue" | "wild";
+  kind?: "number" | "skip" | "reverse" | "draw2" | "wild" | "wild4";
+  value?: number;
 }
 
 export interface KitSeatView {
@@ -83,6 +87,8 @@ export interface KitViewBody {
   hand: KitCardView[];
   /** Cards that can be played with a single tap (action "play"). */
   playable: string[];
+  /** Playable cards that also need a color named (Uno wilds). Sent as play with the color as value. */
+  wild?: { cards: string[]; colors: string[] };
   controls: KitControl[];
   summary?: KitSummary;
   standings: KitStanding[];

@@ -198,4 +198,20 @@ export const GAME_RULES: GameRules[] = [
       "Whoever takes all 52 cards wins. You can also agree to stop after a number of battles; then the player with more cards wins.",
     ],
   },
+  {
+    id: "uno",
+    title: "Uno",
+    points: [
+      "108 cards: in each of red, yellow, green and blue one 0, two of each number 1 to 9, and two each of Skip, Reverse and Draw Two; plus four Wild and four Wild Draw Four cards.",
+      "Everyone gets seven cards. The top card of the deck is turned up to start the discard pile, and the player left of the dealer goes first.",
+      "On your turn, play a card that matches the top card by color, number or symbol, or play a Wild. If you cannot, or would rather not, draw one card. If that card can be played you may play it straight away; otherwise your turn ends.",
+      "Skip: the next player loses their turn. Reverse: play changes direction (with two players it works like a Skip). Draw Two: the next player draws two cards and loses their turn.",
+      "Wild: choose the color to be played next. Wild Draw Four: choose the color, and the next player draws four cards and loses their turn. You may only play it when you have no card of the current color.",
+      "The player hit by a Wild Draw Four may challenge it. If the player had a card of the current color, they draw the four cards instead. If not, the challenger draws six.",
+      "Say “UNO” as you play your second-last card. If you forget and the next player catches you before they move, you draw two cards.",
+      "Start of a hand: a Wild Draw Four turned up is put back and another card turned. A Skip skips the first player, a Reverse lets the dealer start and play goes the other way, a Draw Two makes the first player draw two and miss their turn, and on a Wild the first player picks the color.",
+      "The first player out of cards wins the hand. If the last card is a Draw Two or Wild Draw Four, the next player still draws the cards.",
+      "The winner scores the cards left in everyone else's hands: number cards their face value, Skip, Reverse and Draw Two 20, Wild and Wild Draw Four 50. The first to reach the target score (500 in the official rules) wins.",
+    ],
+  },
 ];

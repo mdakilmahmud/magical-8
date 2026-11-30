@@ -9,6 +9,7 @@ import {
   SUIT_SYMBOL,
   SUITS,
 } from "../components/Cards";
+import { arcSeat, fanCard } from "../lib/seating";
 import { Modal } from "../components/Modal";
 import { Avatar, TimerRing } from "../components/Timer";
 import type { ActionCard, ActionColor, ActionModePlayerView } from "../games/color-cards/action/types";
@@ -115,13 +116,14 @@ export function ColorTable(props: TableProps & { view: ColorView }) {
 
   return (
     <div className={`table color-table ${myTurn ? "is-my-turn" : ""}`}>
+      <div className="arena">
       <ul className="seats" aria-label="Other players">
-        {others.map((other) => {
+        {others.map((other, seatIndex) => {
           const details = info(other.id);
           const active = playing && !room.paused && view.currentTurnPlayerId === other.id;
           const out = other.status === "eliminated";
           return (
-            <li key={other.id} className={`seat ${active ? "is-turn" : ""} ${out ? "is-out" : ""}`} aria-current={active ? "true" : undefined}>
+            <li key={other.id} style={arcSeat(seatIndex, others.length)} className={`seat ${active ? "is-turn" : ""} ${out ? "is-out" : ""}`} aria-current={active ? "true" : undefined}>
               <TimerRing active={active} deadline={room.turn?.deadline} seconds={room.turn?.seconds} now={now}>
                 <Avatar name={other.name} index={details.index} />
               </TimerRing>
@@ -186,6 +188,7 @@ export function ColorTable(props: TableProps & { view: ColorView }) {
 
         <p className="activity" aria-live="polite">{hint || activity}</p>
       </div>
+      </div>
 
       <div className="my-area">
         <div className="my-bar">
@@ -209,11 +212,12 @@ export function ColorTable(props: TableProps & { view: ColorView }) {
         {view.you.status === "eliminated" ? (
           <p className="out-note" role="status">You are out this game. You can keep watching.</p>
         ) : (
-          <div className="hand" role="group" aria-label="Your hand" style={{ "--n": view.you.hand.length } as React.CSSProperties}>
+          <div className="hand is-fanned" role="group" aria-label="Your hand" style={{ "--n": view.you.hand.length } as React.CSSProperties}>
             {classic
-              ? sortClassic(view.you.hand).map((card) => (
+              ? sortClassic(view.you.hand).map((card, index) => (
                   <SuitCard
                     key={card.id}
+                    style={fanCard(index, view.you.hand.length)}
                     card={card}
                     playable={playable.has(card.id)}
                     dimmed={myTurn && !playable.has(card.id)}
@@ -221,9 +225,10 @@ export function ColorTable(props: TableProps & { view: ColorView }) {
                     onClick={myTurn ? () => tapCard(card.id, card.rank === "8") : undefined}
                   />
                 ))
-              : sortAction(view.you.hand).map((card) => (
+              : sortAction(view.you.hand).map((card, index) => (
                   <ActionCardFace
                     key={card.id}
+                    style={fanCard(index, view.you.hand.length)}
                     card={card}
                     playable={playable.has(card.id)}
                     dimmed={myTurn && !playable.has(card.id)}

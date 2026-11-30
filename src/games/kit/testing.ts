@@ -87,7 +87,10 @@ export class KitTableSim {
     const pick = <T,>(items: T[]): T => items[Math.floor(this.rng() * items.length)];
     const moves: ClientMessage[] = [];
 
-    for (const cardId of view.playable) moves.push({ type: "kit", action: "play", cards: [cardId] });
+    for (const cardId of view.playable) {
+      const value = view.wild?.cards.includes(cardId) ? pick(view.wild.colors) : undefined;
+      moves.push({ type: "kit", action: "play", cards: [cardId], value });
+    }
 
     for (const control of view.controls) {
       if (control.kind === "amount") {

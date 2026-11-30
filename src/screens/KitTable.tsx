@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CardBack, FaceCard } from "../components/Cards";
+import { CardBack, FaceCard, UnoCardFace } from "../components/Cards";
+import { arcSeat, fanCard } from "../lib/seating";
 import { Modal } from "../components/Modal";
 import { Avatar, TimerRing } from "../components/Timer";
 import type { KitCardNeed, KitCardView, KitControl, KitSeatView, KitView } from "../games/kit/types";
@@ -8,7 +9,8 @@ import { countdownText, MatchEnd, playerLookup, PresenceTag, seatOrder, useActiv
 
 type Size = "sm" | "md" | "lg";
 
-function KitCardFace({ card, size = "md", ...props }: { card: KitCardView; size?: Size; onClick?: () => void; playable?: boolean; dimmed?: boolean; selected?: boolean }) {
+function KitCardFace({ card, size = "md", ...props }: { card: KitCardView; size?: Size; onClick?: () => void; playable?: boolean; dimmed?: boolean; selected?: boolean; style?: React.CSSProperties }) {
+  if (card.kind) return <UnoCardFace card={card} size={size} {...props} />;
   if (!card.rank || !card.suit) return <CardBack size={size} label="Face-down card" />;
   return <FaceCard card={card as PlayingCard} size={size} {...props} />;
 }
@@ -68,6 +70,7 @@ export function KitTable(props: TableProps & { view: KitView }) {
   const activity = useActivity(connection, (id) => lookup(id).name, myId);
   const [pending, markPending] = usePending(view.gameStateId, connection.error);
   const [selected, setSelected] = useState<string[]>([]);
+  const [picking, setPicking] = useState<string | null>(null);
   const mySeat = view.seats.find((seat) => seat.id === myId);
   const others = seatOrder(room, myId, view.seats.filter((seat) => seat.id !== myId));
   const playing = room.phase === "playing";
@@ -102,6 +105,8 @@ export function KitTable(props: TableProps & { view: KitView }) {
         if (most === 1) return [id];
         return current.length >= most ? current : [...current, id];
       });
+    } else if (playable.has(id) && view.wild?.cards.includes(id)) {
+      setPicking(id);
     } else if (playable.has(id)) {
       send("play", [id]);
     }
@@ -112,11 +117,12 @@ export function KitTable(props: TableProps & { view: KitView }) {
 
   return (
     <div className={`table kit-table game-${view.game} ${myTurn ? "is-my-turn" : ""}`}>
+      <div className="arena">
       <ul className="seats" aria-label="Other players">
-        {others.map((seat) => {
+        {others.map((seat, seatIndex) => {
           const details = lookup(seat.id);
           return (
-            <li key={seat.id} className={`seat kit-seat ${seat.acting && playing ? "is-turn" : ""} ${seat.out ? "is-out" : ""}`}>
+            <li key={seat.id} style={arcSeat(seatIndex, others.length)} className={`seat kit-seat ${seat.acting && playing ? "is-turn" : ""} ${seat.out ? "is-out" : ""}`}>
               <TimerRing active={Boolean(seat.acting) && playing} deadline={room.turn?.deadline} seconds={room.turn?.seconds} now={now}>
                 <Avatar name={seat.name} index={details.index} />
               </TimerRing>
@@ -167,6 +173,7 @@ export function KitTable(props: TableProps & { view: KitView }) {
           {view.info.map((line) => <span className="direction" key={line}>{line}</span>)}
         </div>
         <p className="activity" aria-live="polite">{activity}</p>
+      </div>
       </div>
 
       <div className="my-area">
@@ -229,11 +236,12 @@ export function KitTable(props: TableProps & { view: KitView }) {
         ) : null}
 
         {view.hand.length > 0 ? (
-          <div className="hand kit-hand" role="group" aria-label="Your hand" style={{ "--n": view.hand.length } as React.CSSProperties}>
-            {view.hand.map((card) => (
+          <div className="hand kit-hand is-fanned" role="group" aria-label="Your hand" style={{ "--n": view.hand.length } as React.CSSProperties}>
+            {view.hand.map((card, index) => (
               <KitCardFace
                 key={card.id}
                 card={card}
+                style={fanCard(index, view.hand.length)}
                 playable={selecting ? selected.includes(card.id) : playable.has(card.id)}
                 selected={selected.includes(card.id)}
                 dimmed={myTurn && !selecting && view.playable.length > 0 && !playable.has(card.id)}
@@ -245,6 +253,21 @@ export function KitTable(props: TableProps & { view: KitView }) {
           <p className="out-note" role="status">You are out. You can keep watching.</p>
         ) : null}
       </div>
+
+      {picking && view.wild ? (
+        <Modal title="Choose a color" onClose={() => setPicking(null)}>
+          <div className="picker">
+            <h2>Choose the next color</h2>
+            <div className="picker-grid">
+              {view.wild.colors.map((color) => (
+                <button key={color} type="button" className={`picker-choice color-${color}`} onClick={() => { send("play", [picking], color); setPicking(null); }}>
+                  {color[0].toUpperCase() + color.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Modal>
+      ) : null}
 
       {room.phase === "roundEnd" && view.summary ? (
         <Modal title="Round results">

@@ -63,7 +63,8 @@ const PARTNERS = "Partners sit across from each other: the 1st and 3rd players t
 
 export const GAMES = [
   { id: "poker", name: "Texas Hold’em", tagline: "Read the table. Play your hand.", group: "Betting", min: 2, max: 8, engine: "classic", options: [], chips: true },
-  { id: "colorCards", name: "Color Cards", tagline: "Crazy Eights, classic or with action cards.", group: "Shedding", min: 2, max: 8, engine: "classic", options: [] },
+  { id: "uno", name: "Uno", tagline: "Match the color or number. Don’t forget to say UNO!", group: "Shedding", min: 2, max: 8, engine: "kit", options: [target("Play to", [200, 300, 500], 500)] },
+  { id: "colorCards", name: "Crazy Eights", tagline: "Match the suit or rank. Eights are wild.", group: "Shedding", min: 2, max: 8, engine: "classic", options: [] },
   { id: "callBridge", name: "Call Bridge", tagline: "Call your tricks. Spades are trump.", group: "Trick-taking", min: 4, max: 4, engine: "kit", options: [rounds("Deals", [3, 5, 10], 5)] },
   { id: "twentyNine", name: "Twenty-Nine", tagline: "Bid, hide the trump, win the points.", group: "Trick-taking", min: 4, max: 4, engine: "kit", options: [target("Play to", [3, 6], 6)], lobbyNote: PARTNERS },
   { id: "hearts", name: "Hearts", tagline: "Dodge the hearts and the queen of spades.", group: "Trick-taking", min: 3, max: 5, engine: "kit", options: [target("Ends at", [50, 100], 100)] },

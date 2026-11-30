@@ -93,6 +93,7 @@ interface CardProps {
   /** Picked as part of a move that is not sent yet. */
   selected?: boolean;
   size?: "sm" | "md" | "lg";
+  style?: CSSProperties;
 }
 
 function stateClasses({ playable, dimmed, fresh, selected, size = "md" }: CardProps): string {
@@ -111,6 +112,7 @@ export function SuitCard({ card, ...props }: CardProps & { card: PlayingCard }) 
       className={`card suit-card suit-${card.suit} ${wild ? "is-wild" : ""} ${stateClasses(props)}`}
       label={label}
       onClick={props.onClick}
+      style={props.style}
     >
       <span className="card-index" aria-hidden="true">
         <b>{card.rank}</b>
@@ -134,6 +136,7 @@ export function FaceCard({ card, ...props }: CardProps & { card: PlayingCard }) 
       className={`card face-card ${red ? "is-red" : ""} ${stateClasses(props)}`}
       label={`${describeCard(card)}${props.selected ? ", selected" : props.playable ? ", playable" : ""}`}
       onClick={props.onClick}
+      style={props.style}
     >
       <span className="card-index" aria-hidden="true">
         <b>{card.rank}</b>
@@ -155,10 +158,53 @@ export function ActionCardFace({ card, ...props }: CardProps & { card: ActionCar
       className={`card action-card color-${card.color} kind-${card.kind} ${stateClasses(props)}`}
       label={label}
       onClick={props.onClick}
+      style={props.style}
     >
       <span className="card-index" aria-hidden="true"><b>{mark}</b></span>
       <span className="card-center" aria-hidden="true">{mark}</span>
       {face.label ? <span className="card-caption" aria-hidden="true">{face.label}</span> : null}
+    </CardShell>
+  );
+}
+
+const UNO_FACE: Record<string, { mark: string; label: string }> = {
+  skip: { mark: "⊘", label: "Skip" },
+  reverse: { mark: "⇄", label: "Reverse" },
+  draw2: { mark: "+2", label: "Draw Two" },
+  wild: { mark: "", label: "Wild" },
+  wild4: { mark: "+4", label: "Wild Draw Four" },
+};
+
+export interface UnoFace {
+  id: string;
+  color?: "red" | "yellow" | "green" | "blue" | "wild";
+  kind?: string;
+  value?: number;
+}
+
+export function describeUnoCard(card: UnoFace): string {
+  if (card.kind === "number") return `${COLOR_NAME[card.color as ActionColor]} ${card.value}`;
+  const label = UNO_FACE[card.kind ?? "wild"]?.label ?? "";
+  return card.color === "wild" ? label : `${COLOR_NAME[card.color as ActionColor]} ${label}`;
+}
+
+/** Uno card: colored face with the white oval, numbers and symbols in the corners. */
+export function UnoCardFace({ card, ...props }: CardProps & { card: UnoFace }) {
+  const mark = card.kind === "number" ? String(card.value) : UNO_FACE[card.kind ?? "wild"]?.mark ?? "";
+
+  return (
+    <CardShell
+      className={`card uno-card color-${card.color} kind-${card.kind} ${stateClasses(props)}`}
+      label={`${describeUnoCard(card)}${props.selected ? ", selected" : props.playable ? ", playable" : ""}`}
+      onClick={props.onClick}
+      style={props.style}
+    >
+      <span className="card-index" aria-hidden="true"><b>{mark || "W"}</b></span>
+      <span className="uno-oval" aria-hidden="true">
+        {card.color === "wild" ? <span className="uno-wheel"><i /><i /><i /><i /></span> : null}
+        {mark ? <b>{mark}</b> : null}
+      </span>
+      <span className="card-index card-index-end" aria-hidden="true"><b>{mark || "W"}</b></span>
     </CardShell>
   );
 }

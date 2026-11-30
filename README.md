@@ -6,7 +6,7 @@ Online card-game rooms in the browser. One player creates a room, friends join w
 
 | Group | Games |
 | --- | --- |
-| Shedding | Crazy Eights (Color Cards), Color Cards Action, President, Bluff |
+| Shedding | Uno, Crazy Eights (with an Action mode), President, Bluff |
 | Trick-taking | Call Bridge, Twenty-Nine, Hearts, Spades |
 | Rummy | Rummy, Gin Rummy |
 | Betting (play chips only) | Texas Hold'em, Omaha, Five-Card Draw, Teen Patti, Blackjack |

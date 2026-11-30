@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { arcSeat } from "../lib/seating";
 import { CardBack, CardSlot, FaceCard } from "../components/Cards";
 import { Avatar, TimerRing } from "../components/Timer";
 import type { PokerLegalActions, PokerPlayerView } from "../games/poker/types";
@@ -122,14 +123,16 @@ export function PokerTable(props: TableProps & { view: PokerPlayerView }) {
 
   return (
     <div className={`table poker-table ${myTurn ? "is-my-turn" : ""}`}>
+      <div className="arena">
       <ul className="seats poker-seats" aria-label="Other players">
-        {others.map((other) => {
+        {others.map((other, seatIndex) => {
           const details = info(other.id);
           const active = playing && !room.paused && view.currentPlayerId === other.id;
           const won = handOver && view.winnerIds.includes(other.id);
           return (
             <li
               key={other.id}
+              style={arcSeat(seatIndex, others.length)}
               className={`seat poker-seat status-${other.status} ${active ? "is-turn" : ""} ${won ? "is-winner" : ""}`}
               aria-current={active ? "true" : undefined}
             >
@@ -173,6 +176,7 @@ export function PokerTable(props: TableProps & { view: PokerPlayerView }) {
           <span className="direction">Hand {view.handsCompleted + (handOver ? 0 : 1)}{room.settings.pokerFormat === "handLimit" ? ` of ${room.settings.handLimit}` : ""}</span>
         </div>
         <p className="activity" aria-live="polite">{activity}</p>
+      </div>
       </div>
 
       <div className="my-area">
