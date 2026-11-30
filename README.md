@@ -60,3 +60,7 @@ npm run build
 ### Adding a game
 
 Write a module that implements `KitModule` (see `src/games/kit/types.ts`), add it to `src/games/kit/registry.ts`, add an entry to `src/games/catalog.ts` and its rules to `src/games/rulesText.ts`. The generic table screen draws it, and the tests in `src/games/kit/kit.test.ts` play it through with bots automatically.
+
+## Copyright
+
+Copyright (c) 2026 MD. Akil Mahmud. All rights reserved. See [LICENSE](LICENSE).

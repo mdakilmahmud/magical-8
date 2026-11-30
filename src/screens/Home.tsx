@@ -255,7 +255,7 @@ export function Home() {
         {open ? <button className="sheet-backdrop" type="button" aria-label="Close setup" tabIndex={-1} onClick={closeSheet} /> : null}
       </div>
 
-      <footer className="page-footer"><span>Made for the moments around the table.</span><span className="footer-sparkle" aria-hidden="true">✳</span></footer>
+      <footer className="page-footer"><span>Made for the moments around the table.</span><span className="footer-sparkle" aria-hidden="true">✳</span><span>© 2026 MD. Akil Mahmud. All rights reserved.</span><span className="footer-sparkle" aria-hidden="true">✳</span></footer>
     </section>
   );
 }
