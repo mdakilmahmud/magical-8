@@ -56,6 +56,8 @@ npm run build
 - `worker/index.ts` – the Cloudflare Worker and Durable Object.
 - `src/screens/` – the screens: home, lobby, tables, rules.
 
+For a full guide to fixing and changing things, see [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
+
 ### Adding a game
 
 Write a module that implements `KitModule` (see `src/games/kit/types.ts`), add it to `src/games/kit/registry.ts`, add an entry to `src/games/catalog.ts` and its rules to `src/games/rulesText.ts`. The generic table screen draws it, and the tests in `src/games/kit/kit.test.ts` play it through with bots automatically.
