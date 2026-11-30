@@ -56,7 +56,6 @@ npm run build
 - `worker/index.ts` – the Cloudflare Worker and Durable Object.
 - `src/screens/` – the screens: home, lobby, tables, rules.
 
-For a full guide to fixing and changing things, see [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 ### Adding a game
 
