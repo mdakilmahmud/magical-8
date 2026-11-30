@@ -2,6 +2,8 @@
 
 Online card-game rooms in the browser. One player creates a room, friends join with the six-digit PIN or the QR code, and the server deals and checks every move. Nobody can see another player's hand.
 
+**Play now:** [https://magical-8.crazy8.workers.dev/](https://magical-8.crazy8.workers.dev/)
+
 ## Games
 
 | Group | Games |
