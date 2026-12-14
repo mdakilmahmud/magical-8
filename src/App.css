@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -610,11 +610,25 @@ h1 span {
 .home-content .resume-bar { margin-bottom: 18px; }
 .library { min-width: 0; }
 .home-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; text-align: left; }
+.library-titlebar { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.library-titlebar .step-label { margin: 0 0 4px; }
+.library-titlebar h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; letter-spacing: -0.04em; }
+.game-count { padding-bottom: 3px; color: #a999ae; font-size: 0.76rem; font-weight: 700; }
 .library-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: rgba(20, 15, 25, 0.45); }
 .tabs button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; transition: background 150ms ease, color 150ms ease; }
 .tabs button:hover { color: var(--ink); }
 .tabs button.is-active { background: var(--gold); color: #241a2e; }
+.game-search { display: flex; min-height: 48px; align-items: center; gap: 10px; margin: 0 0 14px; padding: 0 12px; border: 1px solid rgba(248, 244, 237, 0.15); border-radius: 13px; background: rgba(20, 15, 25, 0.5); color: #cbbdce; }
+.game-search:focus-within { border-color: rgba(245, 199, 106, 0.65); box-shadow: 0 0 0 3px rgba(245, 199, 106, 0.1); }
+.search-icon { font-size: 1.35rem; line-height: 1; }
+.game-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 0.85rem; }
+.game-search input::placeholder { color: #928497; }
+.game-search button { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #e9deec; font-size: 1.25rem; }
+.game-search button:hover { background: rgba(255, 255, 255, 0.08); }
+.no-games { display: grid; justify-items: start; gap: 8px; padding: 24px; border: 1px dashed rgba(248, 244, 237, 0.18); border-radius: 16px; background: rgba(36, 26, 46, 0.5); color: var(--muted); }
+.no-games strong { color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; }
+.no-games .ghost-button { margin-top: 4px; }
 .section-join { margin: 0; }
 .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .game-card {
@@ -698,6 +712,12 @@ h1 span {
   .game-card-meta span + span { display: none; }
   .tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .tabs button { flex: none; }
+  .library-head { align-items: flex-start; }
+  .library-head .section-join { min-height: 40px; }
+}
+@media (max-width: 380px) {
+  .library-grid { grid-template-columns: 1fr; }
+  .game-card { min-height: 174px; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
@@ -705,3 +725,277 @@ h1 span {
   .game-card:hover { transform: none; }
   .setup-panel.is-open { animation: none; }
 }
+
+
+/* A lighter, more playful home: like a table set for friends, not a casino dashboard. */
+.app-shell:not(.in-room) {
+  --ink: #263c34;
+  --muted: #62756c;
+  --gold: #f2b64c;
+  --plum: #fffdf6;
+  --line: rgba(38, 60, 52, 0.13);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 8% 18%, rgba(255, 220, 134, 0.26), transparent 26rem),
+    radial-gradient(ellipse at 92% 32%, rgba(153, 220, 190, 0.26), transparent 29rem),
+    #f7f8ee;
+}
+.app-shell:not(.in-room) .ambient { border-color: rgba(63, 139, 106, 0.09); }
+.app-shell:not(.in-room) .ambient::before, .app-shell:not(.in-room) .ambient::after { border-color: rgba(238, 173, 74, 0.09); }
+.app-shell:not(.in-room) .top-bar { border-color: rgba(38, 60, 52, 0.13); }
+.app-shell:not(.in-room) .brand { color: #263c34; }
+.app-shell:not(.in-room) .brand-mark { color: #e59646; border-color: #e59646; }
+.app-shell:not(.in-room) .brand-name span { color: #3a8b69; }
+.app-shell:not(.in-room) .nav-link, .app-shell:not(.in-room) .sound-button { color: #42594f; }
+.app-shell:not(.in-room) .sound-button { border-color: rgba(38, 60, 52, 0.18); }
+.app-shell:not(.in-room) .sound-button span { color: #e59646; }
+.app-shell:not(.in-room) .home-content h1,
+.app-shell:not(.in-room) .library-titlebar h2,
+.app-shell:not(.in-room) .mini-title,
+.app-shell:not(.in-room) .room-form h2 { font-family: 'Fredoka', 'DM Sans', sans-serif; }
+.app-shell:not(.in-room) .home-content h1 { color: #2a4138; font-size: clamp(2.55rem, 6vw, 4.4rem); letter-spacing: -0.045em; line-height: 1.04; }
+.app-shell:not(.in-room) .home-content h1 span { color: #e27c61; font-family: 'Fredoka', 'DM Sans', sans-serif; font-style: normal; font-weight: 500; letter-spacing: -0.045em; }
+.app-shell:not(.in-room) .eyebrow { color: #438668; }
+.app-shell:not(.in-room) .eyebrow-dot { background: #efad4d; box-shadow: 0 0 0 5px rgba(239, 173, 77, 0.15); }
+.app-shell:not(.in-room) .intro { color: #66786f; }
+.app-shell:not(.in-room) .step-label { color: #438668; }
+.app-shell:not(.in-room) .library-titlebar h2 { color: #2a4138; }
+.app-shell:not(.in-room) .game-count { color: #72847a; }
+.app-shell:not(.in-room) .home-layout { display: block; }
+.app-shell:not(.in-room) .library-head { align-items: center; }
+.app-shell:not(.in-room) .tabs { border-color: rgba(38, 60, 52, 0.1); background: rgba(255, 255, 255, 0.68); }
+.app-shell:not(.in-room) .tabs button { color: #62756c; }
+.app-shell:not(.in-room) .tabs button:hover { color: #263c34; }
+.app-shell:not(.in-room) .tabs button.is-active { background: #3d8e6c; color: #fff; }
+.app-shell:not(.in-room) .section-join { color: #418263; }
+.app-shell:not(.in-room) .section-join:hover { color: #28664c; }
+.app-shell:not(.in-room) .game-search { border-color: rgba(38, 60, 52, 0.13); background: rgba(255, 255, 255, 0.8); color: #526b60; }
+.app-shell:not(.in-room) .game-search input { color: #263c34; }
+.app-shell:not(.in-room) .game-search input::placeholder { color: #89998f; }
+.app-shell:not(.in-room) .game-search button { color: #476456; }
+.app-shell:not(.in-room) .game-card {
+  min-height: 218px;
+  border-color: rgba(38, 60, 52, 0.11);
+  border-radius: 20px;
+  background: #fffdf8;
+  color: #263c34;
+  box-shadow: 0 7px 20px rgba(46, 72, 57, 0.055);
+}
+.app-shell:not(.in-room) .game-card:hover { transform: translateY(-3px) rotate(-0.25deg); border-color: rgba(61, 142, 108, 0.42); box-shadow: 0 13px 24px rgba(46, 72, 57, 0.10); }
+.app-shell:not(.in-room) .game-card.selected { border-color: #e99a6c; box-shadow: 0 0 0 3px rgba(233, 154, 108, 0.19), 0 10px 24px rgba(46, 72, 57, 0.08); }
+.app-shell:not(.in-room) .game-card.group-betting { background: #e8f4e8; }
+.app-shell:not(.in-room) .game-card.group-tricktaking { background: #efedff; }
+.app-shell:not(.in-room) .game-card.group-rummy { background: #fff0e4; }
+.app-shell:not(.in-room) .game-card.group-family { background: #e8f4fa; }
+.app-shell:not(.in-room) .game-card.group-shedding { background: #fff0ef; }
+.app-shell:not(.in-room) .game-card .tile-description { color: #62756c; }
+.app-shell:not(.in-room) .game-card-meta { border-color: rgba(38, 60, 52, 0.11); color: #66796f; }
+.app-shell:not(.in-room) .game-art { background: radial-gradient(ellipse at center, rgba(105, 178, 139, 0.23), rgba(255, 255, 255, 0.16) 72%); }
+.app-shell:not(.in-room) .game-art.art-betting { background: radial-gradient(ellipse at center, rgba(98, 174, 121, 0.28), rgba(255, 255, 255, 0.16) 72%); }
+.app-shell:not(.in-room) .game-art.art-tricktaking { background: radial-gradient(ellipse at center, rgba(142, 132, 218, 0.22), rgba(255, 255, 255, 0.16) 72%); }
+.app-shell:not(.in-room) .game-art.art-rummy { background: radial-gradient(ellipse at center, rgba(235, 150, 102, 0.23), rgba(255, 255, 255, 0.16) 72%); }
+.app-shell:not(.in-room) .game-art.art-uno { background: radial-gradient(ellipse at center, rgba(239, 173, 77, 0.28), rgba(255, 255, 255, 0.16) 72%); }
+.app-shell:not(.in-room) .art-card.is-back { background: repeating-linear-gradient(45deg, #79a98c 0 4px, #649978 4px 8px); }
+.app-shell:not(.in-room) .no-games { border-color: rgba(38, 60, 52, 0.17); background: rgba(255, 255, 255, 0.72); color: #62756c; }
+.app-shell:not(.in-room) .no-games strong { color: #263c34; font-family: 'Fredoka', 'DM Sans', sans-serif; }
+.app-shell:not(.in-room) .page-footer { color: #788a80; }
+.app-shell:not(.in-room) .footer-sparkle { color: #e1a350; }
+
+/* The chosen game's player controls travel with the chosen card. */
+.app-shell:not(.in-room) .library-grid { align-items: start; }
+.app-shell:not(.in-room) .game-option { display: grid; min-width: 0; }
+.app-shell:not(.in-room) .game-option.is-selected { grid-column: 1 / -1; }
+.app-shell:not(.in-room) .game-option.is-selected > .game-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 4px 18px;
+  min-height: 124px;
+  padding: 13px 20px;
+  border-radius: 20px 20px 0 0;
+  text-align: left;
+}
+.app-shell:not(.in-room) .game-option.is-selected > .game-card .game-art { grid-row: 1 / span 2; width: 112px; height: 94px; }
+.app-shell:not(.in-room) .game-option.is-selected > .game-card .game-card-copy { align-self: end; }
+.app-shell:not(.in-room) .game-option.is-selected > .game-card .mini-title { font-family: 'Fredoka', 'DM Sans', sans-serif; font-size: 1.35rem; }
+.app-shell:not(.in-room) .game-option.is-selected > .game-card .tile-description { display: block; max-width: 44rem; }
+.app-shell:not(.in-room) .game-option.is-selected > .game-card .game-card-meta { align-self: start; justify-content: flex-start; gap: 14px; margin: 3px 0 0; padding: 0; border: 0; }
+.app-shell:not(.in-room) .inline-room-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 0.9fr) minmax(180px, 1fr) minmax(170px, 0.9fr);
+  align-items: end;
+  gap: 16px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid rgba(38, 60, 52, 0.12);
+  border-top: 1px solid rgba(38, 60, 52, 0.08);
+  border-radius: 0 0 20px 20px;
+  background: rgba(255, 253, 246, 0.97);
+  box-shadow: 0 12px 26px rgba(46, 72, 57, 0.075);
+  animation: rise-in 220ms ease-out;
+}
+.app-shell:not(.in-room) .inline-form-heading { grid-column: 1 / -1; margin: 0; padding: 0 0 2px; }
+.app-shell:not(.in-room) .inline-form-heading .step-label { margin: 0; }
+.app-shell:not(.in-room) .inline-room-form .player-count-group { margin: 0; border-color: rgba(61, 142, 108, 0.18); background: #f0f7ed; }
+.app-shell:not(.in-room) .inline-room-form .field-label { color: #30493e; }
+.app-shell:not(.in-room) .inline-room-form .field-hint { color: #74847a; }
+.app-shell:not(.in-room) .inline-room-form .stepper { border-color: rgba(38, 60, 52, 0.12); background: #fff; }
+.app-shell:not(.in-room) .inline-room-form .stepper button { border-color: transparent; border-radius: 50%; background: #e5f0e5; color: #347e5f; }
+.app-shell:not(.in-room) .inline-room-form .stepper button:hover:not(:disabled) { background: #d4e8d7; }
+.app-shell:not(.in-room) .inline-room-form .stepper output { color: #263c34; }
+.app-shell:not(.in-room) .inline-room-form .stepper output small { color: #708077; }
+.app-shell:not(.in-room) .inline-room-form .seat-dots span { border-color: rgba(61, 142, 108, 0.34); }
+.app-shell:not(.in-room) .inline-room-form .seat-dots span.is-on { border-color: #438d69; background: #438d69; }
+.app-shell:not(.in-room) .inline-room-form .name-field { margin: 0; }
+.app-shell:not(.in-room) .inline-room-form .name-input { border-color: rgba(38, 60, 52, 0.15); background: #fff; color: #263c34; }
+.app-shell:not(.in-room) .inline-room-form .name-input::placeholder { color: #95a198; }
+.app-shell:not(.in-room) .inline-room-form .setting-hint { grid-column: 1 / -1; margin: -6px 0 0; color: #708077; font-size: 0.76rem; }
+.app-shell:not(.in-room) .inline-room-form .form-error { grid-column: 1 / -1; margin: 0; color: #bb514e; }
+.app-shell:not(.in-room) .inline-room-form .create-button,
+.app-shell:not(.in-room) .join-room-form .create-button {
+  min-height: 52px;
+  margin: 0;
+  border-radius: 14px;
+  background: #e98365;
+  box-shadow: 0 7px 15px rgba(215, 116, 87, 0.16);
+  color: #fff;
+}
+.app-shell:not(.in-room) .inline-room-form .create-button:hover,
+.app-shell:not(.in-room) .join-room-form .create-button:hover { filter: brightness(1.04); }
+.app-shell:not(.in-room) .join-link { color: #418263; }
+.app-shell:not(.in-room) .join-overlay { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 20px; }
+.app-shell:not(.in-room) .join-overlay .sheet-backdrop { position: absolute; z-index: 0; inset: 0; display: block; border: 0; background: rgba(38, 51, 43, 0.38); backdrop-filter: blur(5px); }
+.app-shell:not(.in-room) .join-room-form { position: relative; z-index: 1; width: min(100%, 460px); margin: 0; padding: 30px; border-color: rgba(38, 60, 52, 0.12); border-radius: 24px; background: #fffdf6; box-shadow: 0 24px 70px rgba(33, 55, 45, 0.2); }
+.app-shell:not(.in-room) .join-room-form h2 { color: #263c34; font-family: 'Fredoka', 'DM Sans', sans-serif; }
+.app-shell:not(.in-room) .join-room-form .setup-tagline { color: #62756c; }
+.app-shell:not(.in-room) .join-room-form .name-field { margin-bottom: 15px; }
+.app-shell:not(.in-room) .join-room-form .field-label { color: #30493e; }
+.app-shell:not(.in-room) .join-room-form .name-input { border-color: rgba(38, 60, 52, 0.15); background: #fff; color: #263c34; }
+.app-shell:not(.in-room) .join-room-form .name-input::placeholder { color: #95a198; }
+.app-shell:not(.in-room) .join-room-form .sheet-close { border-color: rgba(38, 60, 52, 0.14); background: #f2f5eb; color: #52695d; }
+
+@media (max-width: 900px) {
+  .app-shell:not(.in-room) .inline-room-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .app-shell:not(.in-room) .home-content { width: min(100% - 28px, 560px); padding-top: 28px; }
+  .app-shell:not(.in-room) .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card { grid-template-columns: 80px minmax(0, 1fr); gap: 5px 12px; min-height: 104px; padding: 10px 13px; }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card .game-art { width: 80px; height: 80px; }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card .mini-title { font-size: 1.16rem; }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card .tile-description { font-size: 0.77rem; }
+  .app-shell:not(.in-room) .inline-room-form { grid-template-columns: 1fr; gap: 13px; padding: 17px; }
+  .app-shell:not(.in-room) .inline-form-heading,
+  .app-shell:not(.in-room) .inline-room-form .setting-hint,
+  .app-shell:not(.in-room) .inline-room-form .form-error { grid-column: auto; }
+  .app-shell:not(.in-room) .inline-room-form .create-button { margin-top: 1px; }
+  .app-shell:not(.in-room) .join-overlay { align-items: end; padding: 0; }
+  .app-shell:not(.in-room) .join-room-form { width: 100%; padding: 26px 20px max(24px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; }
+  .app-shell:not(.in-room) .page-footer { flex-wrap: wrap; gap: 6px 9px; text-align: center; }
+}
+@media (max-width: 380px) {
+  .app-shell:not(.in-room) .library-grid { grid-template-columns: 1fr; }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card { grid-template-columns: 72px minmax(0, 1fr); }
+  .app-shell:not(.in-room) .game-option.is-selected > .game-card .game-art { width: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:not(.in-room) .game-option.is-selected .inline-room-form { animation: none; }
+}
+
+
+/* User-selected interface palette: #09152B through #ECF9FF. */
+.app-shell:not(.in-room) {
+  --ink: #09152b;
+  --muted: #355577;
+  --gold: #00b0fc;
+  --plum: #ecf9ff;
+  --line: rgba(8, 39, 81, 0.15);
+  color: #09152b;
+  background:
+    radial-gradient(ellipse at 9% 13%, rgba(177, 231, 255, 0.78), transparent 29rem),
+    radial-gradient(ellipse at 92% 28%, rgba(118, 213, 254, 0.3), transparent 31rem),
+    linear-gradient(150deg, #ecf9ff 0%, #f7fcff 54%, #e6f6ff 100%);
+}
+.app-shell:not(.in-room) .ambient { border-color: rgba(3, 92, 194, 0.1); }
+.app-shell:not(.in-room) .ambient::before, .app-shell:not(.in-room) .ambient::after { border-color: rgba(0, 176, 252, 0.12); }
+.app-shell:not(.in-room) .top-bar { border-color: rgba(8, 39, 81, 0.14); }
+.app-shell:not(.in-room) .brand { color: #09152b; }
+.app-shell:not(.in-room) .brand-mark { color: #035cc2; border-color: #035cc2; }
+.app-shell:not(.in-room) .brand-name span { color: #0286df; }
+.app-shell:not(.in-room) .nav-link, .app-shell:not(.in-room) .sound-button { color: #082751; }
+.app-shell:not(.in-room) .sound-button { border-color: rgba(8, 39, 81, 0.18); }
+.app-shell:not(.in-room) .sound-button span { color: #0286df; }
+.app-shell:not(.in-room) .home-content h1,
+.app-shell:not(.in-room) .library-titlebar h2,
+.app-shell:not(.in-room) .mini-title,
+.app-shell:not(.in-room) .room-form h2 { color: #09152b; }
+.app-shell:not(.in-room) .home-content h1 span { color: #0286df; }
+.app-shell:not(.in-room) .eyebrow,
+.app-shell:not(.in-room) .step-label,
+.app-shell:not(.in-room) .section-join { color: #035cc2; }
+.app-shell:not(.in-room) .eyebrow-dot { background: #00b0fc; box-shadow: 0 0 0 5px rgba(0, 176, 252, 0.15); }
+.app-shell:not(.in-room) .intro,
+.app-shell:not(.in-room) .setup-tagline { color: #355577; }
+.app-shell:not(.in-room) .game-count { color: #52708f; }
+.app-shell:not(.in-room) .tabs { border-color: rgba(8, 39, 81, 0.12); background: rgba(236, 249, 255, 0.88); }
+.app-shell:not(.in-room) .tabs button { color: #355577; }
+.app-shell:not(.in-room) .tabs button:hover { color: #09152b; }
+.app-shell:not(.in-room) .tabs button.is-active { background: #035cc2; color: #fff; }
+.app-shell:not(.in-room) .section-join:hover { color: #063977; }
+.app-shell:not(.in-room) .game-search { border-color: rgba(8, 39, 81, 0.16); background: rgba(255, 255, 255, 0.88); color: #063977; }
+.app-shell:not(.in-room) .game-search:focus-within { border-color: #0286df; box-shadow: 0 0 0 3px rgba(0, 176, 252, 0.14); }
+.app-shell:not(.in-room) .game-search input { color: #09152b; }
+.app-shell:not(.in-room) .game-search input::placeholder { color: #64819d; }
+.app-shell:not(.in-room) .game-search button { color: #063977; }
+.app-shell:not(.in-room) .game-card { border-color: rgba(8, 39, 81, 0.13); color: #09152b; box-shadow: 0 7px 20px rgba(8, 39, 81, 0.06); }
+.app-shell:not(.in-room) .game-card:hover { border-color: rgba(2, 134, 223, 0.55); box-shadow: 0 13px 24px rgba(8, 39, 81, 0.11); }
+.app-shell:not(.in-room) .game-card.selected { border-color: #0286df; box-shadow: 0 0 0 3px rgba(0, 176, 252, 0.2), 0 10px 24px rgba(8, 39, 81, 0.08); }
+.app-shell:not(.in-room) .game-card.group-betting { background: #dff4ff; }
+.app-shell:not(.in-room) .game-card.group-tricktaking { background: #ecf9ff; }
+.app-shell:not(.in-room) .game-card.group-rummy { background: #e4f5ff; }
+.app-shell:not(.in-room) .game-card.group-family { background: #d7f0ff; }
+.app-shell:not(.in-room) .game-card.group-shedding { background: #e9f8ff; }
+.app-shell:not(.in-room) .game-card .tile-description { color: #355577; }
+.app-shell:not(.in-room) .game-card-meta { border-color: rgba(8, 39, 81, 0.12); color: #456585; }
+.app-shell:not(.in-room) .game-art,
+.app-shell:not(.in-room) .game-art.art-betting,
+.app-shell:not(.in-room) .game-art.art-tricktaking,
+.app-shell:not(.in-room) .game-art.art-rummy,
+.app-shell:not(.in-room) .game-art.art-uno { background: radial-gradient(ellipse at center, rgba(118, 213, 254, 0.38), rgba(236, 249, 255, 0.2) 74%); }
+.app-shell:not(.in-room) .no-games { border-color: rgba(8, 39, 81, 0.18); background: rgba(255, 255, 255, 0.78); color: #355577; }
+.app-shell:not(.in-room) .no-games strong { color: #09152b; }
+.app-shell:not(.in-room) .page-footer { color: #587491; }
+.app-shell:not(.in-room) .footer-sparkle { color: #0286df; }
+.app-shell:not(.in-room) .inline-form-heading .step-label { color: #035cc2; }
+.app-shell:not(.in-room) .inline-room-form,
+.app-shell:not(.in-room) .join-room-form { border-color: rgba(8, 39, 81, 0.14); background: #ecf9ff; box-shadow: 0 12px 26px rgba(8, 39, 81, 0.09); }
+.app-shell:not(.in-room) .inline-room-form .player-count-group { border-color: rgba(3, 92, 194, 0.18); background: #e1f5ff; }
+.app-shell:not(.in-room) .inline-room-form .field-label,
+.app-shell:not(.in-room) .join-room-form .field-label { color: #082751; }
+.app-shell:not(.in-room) .inline-room-form .field-hint { color: #52708f; }
+.app-shell:not(.in-room) .inline-room-form .stepper { border-color: rgba(8, 39, 81, 0.15); background: #fff; }
+.app-shell:not(.in-room) .inline-room-form .stepper button { background: #b1e7ff; color: #063977; }
+.app-shell:not(.in-room) .inline-room-form .stepper button:hover:not(:disabled) { background: #76d5fe; }
+.app-shell:not(.in-room) .inline-room-form .stepper output { color: #09152b; }
+.app-shell:not(.in-room) .inline-room-form .stepper output small { color: #52708f; }
+.app-shell:not(.in-room) .inline-room-form .seat-dots span { border-color: rgba(3, 92, 194, 0.35); }
+.app-shell:not(.in-room) .inline-room-form .seat-dots span.is-on { border-color: #0286df; background: #0286df; }
+.app-shell:not(.in-room) .inline-room-form .name-input,
+.app-shell:not(.in-room) .join-room-form .name-input { border-color: rgba(8, 39, 81, 0.16); background: #fff; color: #09152b; }
+.app-shell:not(.in-room) .inline-room-form .name-input::placeholder,
+.app-shell:not(.in-room) .join-room-form .name-input::placeholder { color: #64819d; }
+.app-shell:not(.in-room) .inline-room-form .setting-hint { color: #52708f; }
+.app-shell:not(.in-room) .inline-room-form .form-error,
+.app-shell:not(.in-room) .join-room-form .form-error { color: #a6314a; }
+.app-shell:not(.in-room) .inline-room-form .create-button,
+.app-shell:not(.in-room) .join-room-form .create-button { background: #035cc2; box-shadow: 0 7px 15px rgba(3, 92, 194, 0.2); color: #fff; }
+.app-shell:not(.in-room) .inline-room-form .create-button:hover,
+.app-shell:not(.in-room) .join-room-form .create-button:hover { background: #0286df; filter: none; }
+.app-shell:not(.in-room) .join-room-form { background: #ecf9ff; }
+.app-shell:not(.in-room) .join-room-form h2 { color: #09152b; }
+.app-shell:not(.in-room) .join-room-form .setup-tagline { color: #355577; }
+.app-shell:not(.in-room) .join-room-form .sheet-close { border-color: rgba(8, 39, 81, 0.14); background: #dff4ff; color: #063977; }
+.app-shell:not(.in-room) .join-overlay .sheet-backdrop { background: rgba(9, 21, 43, 0.44); }

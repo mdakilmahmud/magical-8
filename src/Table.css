@@ -655,3 +655,254 @@ button.card.is-playable:hover { transform: translateY(-18px); }
 .card-sm.uno-card .uno-oval { margin-top: 18%; }
 .card-sm.uno-card .uno-oval b { font-size: 1.4em; }
 .picker-choice.color-green { background: var(--green); }
+
+
+/* Bright continuation of the home palette for the waiting-room lobby. */
+.app-shell.in-room:has(.lobby) {
+  --ink: #09152b;
+  --muted: #355577;
+  --gold: #0286df;
+  --plum: #ecf9ff;
+  --line: rgba(8, 39, 81, 0.15);
+  --panel: rgba(255, 255, 255, 0.92);
+  color: #09152b;
+  background:
+    radial-gradient(ellipse at 9% 13%, rgba(177, 231, 255, 0.78), transparent 29rem),
+    radial-gradient(ellipse at 92% 28%, rgba(118, 213, 254, 0.3), transparent 31rem),
+    linear-gradient(150deg, #ecf9ff 0%, #f7fcff 54%, #e6f6ff 100%);
+}
+.app-shell.in-room:has(.lobby) .ambient { border-color: rgba(3, 92, 194, 0.1); }
+.app-shell.in-room:has(.lobby) .ambient::before,
+.app-shell.in-room:has(.lobby) .ambient::after { border-color: rgba(0, 176, 252, 0.12); }
+.app-shell.in-room:has(.lobby) .top-bar { border-color: rgba(8, 39, 81, 0.14); }
+.app-shell.in-room:has(.lobby) .brand { color: #09152b; }
+.app-shell.in-room:has(.lobby) .brand-mark { border-color: #035cc2; color: #035cc2; }
+.app-shell.in-room:has(.lobby) .brand-name span { color: #0286df; }
+.app-shell.in-room:has(.lobby) .nav-link,
+.app-shell.in-room:has(.lobby) .sound-button { color: #082751; }
+.app-shell.in-room:has(.lobby) .nav-link:hover { color: #035cc2; }
+.app-shell.in-room:has(.lobby) .sound-button { border-color: rgba(8, 39, 81, 0.18); }
+.app-shell.in-room:has(.lobby) .sound-button span { color: #0286df; }
+.app-shell.in-room:has(.lobby) .lobby-head {
+  border-color: rgba(8, 39, 81, 0.13);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(223, 244, 255, 0.97));
+  box-shadow: 0 20px 56px rgba(8, 39, 81, 0.1);
+}
+.app-shell.in-room:has(.lobby) .lobby .eyebrow { color: #035cc2; }
+.app-shell.in-room:has(.lobby) .lobby .eyebrow-dot { background: #00b0fc; box-shadow: 0 0 0 5px rgba(0, 176, 252, 0.15); }
+.app-shell.in-room:has(.lobby) .lobby .lobby-title { color: #09152b; }
+.app-shell.in-room:has(.lobby) .lobby-status { color: #355577; }
+.app-shell.in-room:has(.lobby) .lobby-status.connected { color: #035cc2; }
+.app-shell.in-room:has(.lobby) .lobby-status.connecting,
+.app-shell.in-room:has(.lobby) .lobby-status.disconnected { color: #8d5912; }
+.app-shell.in-room:has(.lobby) .status-pulse { background: #0286df; box-shadow: 0 0 0 4px rgba(2, 134, 223, 0.12); }
+.app-shell.in-room:has(.lobby) .pin-panel,
+.app-shell.in-room:has(.lobby) .qr-panel {
+  border-color: rgba(3, 92, 194, 0.17);
+  background: rgba(255, 255, 255, 0.82);
+}
+.app-shell.in-room:has(.lobby) .pin-caption { color: #52708f; }
+.app-shell.in-room:has(.lobby) .room-pin { color: #035cc2; }
+.app-shell.in-room:has(.lobby) .copy-pin-button {
+  border-color: rgba(3, 92, 194, 0.23);
+  background: #e5f6ff;
+  color: #063977;
+}
+.app-shell.in-room:has(.lobby) .copy-pin-button:hover { border-color: #0286df; background: #d2f0ff; }
+.app-shell.in-room:has(.lobby) .lobby-main,
+.app-shell.in-room:has(.lobby) .lobby .settings-panel {
+  border-color: rgba(8, 39, 81, 0.13);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 12px 30px rgba(8, 39, 81, 0.07);
+}
+.app-shell.in-room:has(.lobby) .players-heading h2 { color: #09152b; }
+.app-shell.in-room:has(.lobby) .players-heading > span { color: #52708f; }
+.app-shell.in-room:has(.lobby) .seats-setting { background: #eaf7ff; }
+.app-shell.in-room:has(.lobby) .setting-label,
+.app-shell.in-room:has(.lobby) .lobby .setting legend { color: #355577; }
+.app-shell.in-room:has(.lobby) .mini-stepper button { border-color: rgba(3, 92, 194, 0.22); background: #dff4ff; color: #063977; }
+.app-shell.in-room:has(.lobby) .mini-stepper button:hover:not(:disabled) { background: #b1e7ff; }
+.app-shell.in-room:has(.lobby) .lobby-table { filter: drop-shadow(0 12px 15px rgba(8, 39, 81, 0.1)); }
+.app-shell.in-room:has(.lobby) .lobby-felt {
+  border-color: #035cc2;
+  background: radial-gradient(ellipse at center, #0286df, #063977 78%);
+  box-shadow: inset 0 0 34px rgba(9, 21, 43, 0.3), 0 14px 32px rgba(8, 39, 81, 0.2);
+}
+.app-shell.in-room:has(.lobby) .lobby-felt-count { color: rgba(255, 255, 255, 0.84); }
+.app-shell.in-room:has(.lobby) .lobby-felt-count b { color: #fff; }
+.app-shell.in-room:has(.lobby) .lobby-felt-label { color: #dff4ff; }
+.app-shell.in-room:has(.lobby) .lobby-seat {
+  border-color: rgba(3, 92, 194, 0.18);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 6px 18px rgba(8, 39, 81, 0.13);
+  color: #09152b;
+}
+.app-shell.in-room:has(.lobby) .lobby-seat.is-me { border-color: #0286df; box-shadow: 0 0 0 2px rgba(0, 176, 252, 0.18), 0 6px 18px rgba(8, 39, 81, 0.13); }
+.app-shell.in-room:has(.lobby) .lobby-seat .player-name { color: #09152b; }
+.app-shell.in-room:has(.lobby) .lobby-seat .player-avatar { background: #035cc2; color: #fff; }
+.app-shell.in-room:has(.lobby) .lobby-seat .player-avatar.avatar-1 { background: #0286df; }
+.app-shell.in-room:has(.lobby) .lobby-seat .player-avatar.avatar-2 { background: #063977; }
+.app-shell.in-room:has(.lobby) .lobby-seat .player-avatar.avatar-3 { background: #00b0fc; color: #09152b; }
+.app-shell.in-room:has(.lobby) .lobby-seat-tags small,
+.app-shell.in-room:has(.lobby) .lobby-seat .host-badge { background: #dff4ff; color: #063977; }
+.app-shell.in-room:has(.lobby) .lobby-seat.is-empty { border-color: rgba(3, 92, 194, 0.35); background: rgba(236, 249, 255, 0.82); color: #52708f; }
+.app-shell.in-room:has(.lobby) .avatar-empty { border-color: rgba(3, 92, 194, 0.42); color: #035cc2; }
+.app-shell.in-room:has(.lobby) .kick-button { border-color: rgba(166, 49, 74, 0.25); color: #a6314a; }
+.app-shell.in-room:has(.lobby) .lobby .segmented button {
+  border-color: rgba(8, 39, 81, 0.15);
+  background: #f4fbff;
+  color: #355577;
+}
+.app-shell.in-room:has(.lobby) .lobby .segmented button:hover { border-color: rgba(2, 134, 223, 0.55); }
+.app-shell.in-room:has(.lobby) .lobby .segmented button.is-selected { border-color: #0286df; background: #dff4ff; color: #063977; }
+.app-shell.in-room:has(.lobby) .lobby .setting-hint { color: #52708f; }
+.app-shell.in-room:has(.lobby) .settings-summary { border-color: rgba(8, 39, 81, 0.12); }
+.app-shell.in-room:has(.lobby) .settings-summary > div { background: #f4fbff; }
+.app-shell.in-room:has(.lobby) .settings-summary dt { color: #52708f; }
+.app-shell.in-room:has(.lobby) .settings-summary dd { color: #09152b; }
+.app-shell.in-room:has(.lobby) .start-game-button {
+  background: linear-gradient(110deg, #035cc2, #0286df);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(3, 92, 194, 0.22);
+}
+.app-shell.in-room:has(.lobby) .start-game-button:not(:disabled):hover { filter: brightness(1.08); }
+.app-shell.in-room:has(.lobby) .start-game-button:disabled { opacity: 0.5; }
+.app-shell.in-room:has(.lobby) .lobby-leave .ghost-button { border-color: rgba(3, 92, 194, 0.22); color: #063977; }
+.app-shell.in-room:has(.lobby) .lobby-leave .ghost-button:hover { border-color: #0286df; color: #035cc2; }
+.app-shell.in-room:has(.lobby) .form-error { color: #a6314a; }
+
+
+/* Blue palette for active game tables: the interface changes, not the game's suit colors or rules. */
+.app-shell.in-room:has(.room.is-table) {
+  --ink: #ecf9ff;
+  --muted: #b1e7ff;
+  --gold: #00b0fc;
+  --plum: #082751;
+  --line: rgba(177, 231, 255, 0.17);
+  --panel: rgba(8, 39, 81, 0.94);
+  --good: #76d5fe;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(3, 92, 194, 0.3), transparent 30rem),
+    radial-gradient(ellipse at 90% 32%, rgba(0, 176, 252, 0.13), transparent 32rem),
+    #09152b;
+  color: #ecf9ff;
+}
+.app-shell.in-room:has(.room.is-table) .ambient { border-color: rgba(118, 213, 254, 0.12); }
+.app-shell.in-room:has(.room.is-table) .ambient::before,
+.app-shell.in-room:has(.room.is-table) .ambient::after { border-color: rgba(0, 176, 252, 0.13); }
+.app-shell.in-room:has(.room.is-table) .top-bar { border-color: rgba(177, 231, 255, 0.17); }
+.app-shell.in-room:has(.room.is-table) .brand { color: #ecf9ff; }
+.app-shell.in-room:has(.room.is-table) .brand-mark { border-color: #76d5fe; color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .brand-name span { color: #00b0fc; }
+.app-shell.in-room:has(.room.is-table) .nav-link,
+.app-shell.in-room:has(.room.is-table) .sound-button { color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .nav-link:hover { color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .sound-button { border-color: rgba(177, 231, 255, 0.22); }
+.app-shell.in-room:has(.room.is-table) .sound-button span { color: #00b0fc; }
+.app-shell.in-room:has(.room.is-table) .room-chip { border-color: rgba(118, 213, 254, 0.26); color: #b1e7ff; }
+.app-shell.in-room:has(.room.is-table) .room-chip strong { color: #ecf9ff; }
+.app-shell.in-room:has(.room.is-table) .room-game { color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .ghost-button { border-color: rgba(177, 231, 255, 0.22); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .ghost-button:hover { border-color: #00b0fc; color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .banner.is-warning { border-color: rgba(118, 213, 254, 0.35); background: rgba(3, 92, 194, 0.18); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .banner.is-warning .status-pulse { background: #00b0fc; }
+.app-shell.in-room:has(.room.is-table) .banner.is-away { border-color: rgba(0, 176, 252, 0.45); background: rgba(0, 176, 252, 0.14); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .banner.is-error { border-color: rgba(255, 170, 169, 0.35); background: rgba(255, 170, 169, 0.09); color: #ffaaa9; }
+.app-shell.in-room:has(.room.is-table) .seat { border-color: rgba(177, 231, 255, 0.14); background: rgba(8, 39, 81, 0.78); }
+.app-shell.in-room:has(.room.is-table) .arena .seat { background: rgba(8, 39, 81, 0.96); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28); }
+.app-shell.in-room:has(.room.is-table) .seat.is-turn { border-color: #00b0fc; background: linear-gradient(180deg, rgba(3, 92, 194, 0.82), rgba(8, 39, 81, 0.98)); box-shadow: 0 0 0 2px rgba(0, 176, 252, 0.25), 0 0 24px rgba(0, 176, 252, 0.22); }
+.app-shell.in-room:has(.room.is-table) .seat.is-winner { border-color: #76d5fe; background: rgba(3, 92, 194, 0.25); }
+.app-shell.in-room:has(.room.is-table) .seat-name { color: #ecf9ff; }
+.app-shell.in-room:has(.room.is-table) .seat-meta { color: #b1e7ff; }
+.app-shell.in-room:has(.room.is-table) .presence-tag { background: rgba(118, 213, 254, 0.17); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .felt {
+  border-color: rgba(118, 213, 254, 0.27);
+  background: radial-gradient(ellipse at 50% 40%, rgba(3, 92, 194, 0.55), transparent 70%), linear-gradient(160deg, #082751, #09152b);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.24);
+}
+.app-shell.in-room:has(.room.is-table) .table.is-my-turn .felt { border-color: rgba(0, 176, 252, 0.72); }
+.app-shell.in-room:has(.room.is-table) .felt-headline span,
+.app-shell.in-room:has(.room.is-table) .felt .activity,
+.app-shell.in-room:has(.room.is-table) .felt .pile { color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .arena > .felt {
+  border-color: #035cc2;
+  background: radial-gradient(ellipse at 50% 40%, #035cc2, #082751 68%, #09152b);
+  box-shadow: inset 0 0 0 2px rgba(118, 213, 254, 0.24), inset 0 0 72px rgba(0, 0, 0, 0.32), 0 24px 48px rgba(0, 0, 0, 0.28);
+}
+.app-shell.in-room:has(.room.is-table) .table.is-my-turn .arena > .felt { border-color: #0286df; box-shadow: inset 0 0 0 2px rgba(0, 176, 252, 0.5), inset 0 0 72px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(0, 176, 252, 0.25), 0 0 40px rgba(0, 176, 252, 0.18); }
+.app-shell.in-room:has(.room.is-table) .arena > .felt .felt-headline span,
+.app-shell.in-room:has(.room.is-table) .arena > .felt .activity,
+.app-shell.in-room:has(.room.is-table) .arena > .felt .pile,
+.app-shell.in-room:has(.room.is-table) .arena > .felt .direction,
+.app-shell.in-room:has(.room.is-table) .arena > .felt .kit-played small { color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .arena > .felt .direction { border-color: rgba(223, 244, 255, 0.25); }
+.app-shell.in-room:has(.room.is-table) .my-area { border-color: rgba(177, 231, 255, 0.16); background: rgba(8, 39, 81, 0.96); }
+.app-shell.in-room:has(.room.is-table) .table.is-my-turn .my-area { border-color: rgba(0, 176, 252, 0.54); }
+.app-shell.in-room:has(.room.is-table) .active-badge { background: #ecf9ff; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .direction,
+.app-shell.in-room:has(.room.is-table) .pending-draw { color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .draw-pile .card { box-shadow: 3px 3px 0 #035cc2, 6px 6px 0 #082751, 0 8px 16px rgba(0, 0, 0, 0.3); }
+.app-shell.in-room:has(.room.is-table) .draw-pile.is-ready .card { box-shadow: 0 0 0 2px #00b0fc, 3px 3px 0 #035cc2, 0 10px 22px rgba(0, 176, 252, 0.25); }
+.app-shell.in-room:has(.room.is-table) .draw-pile.is-ready .pile-label { background: #00b0fc; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .card.is-playable { box-shadow: 0 0 0 2px #00b0fc, 0 10px 22px rgba(0, 176, 252, 0.27); }
+.app-shell.in-room:has(.room.is-table) .card.is-selected { box-shadow: 0 0 0 3px #76d5fe, 0 10px 22px rgba(118, 213, 254, 0.26); }
+.app-shell.in-room:has(.room.is-table) .action-button.is-call { background: #76d5fe; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .action-button.is-raise { background: #00b0fc; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .raise-presets button { border-color: rgba(177, 231, 255, 0.17); background: rgba(8, 39, 81, 0.82); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .raise-presets button.is-selected { border-color: #00b0fc; color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .raise-slider button { border-color: rgba(177, 231, 255, 0.24); color: #ecf9ff; }
+.app-shell.in-room:has(.room.is-table) .pot { background: rgba(8, 39, 81, 0.94); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .pot-chip { border-color: #082751; }
+.app-shell.in-room:has(.room.is-table) .dealer-chip { background: #ecf9ff; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .timer-seconds { background: #09152b; }
+.app-shell.in-room:has(.room.is-table) .modal-backdrop { background: rgba(9, 21, 43, 0.78); }
+.app-shell.in-room:has(.room.is-table) .modal-panel { border-color: rgba(177, 231, 255, 0.2); background: linear-gradient(145deg, #082751, #09152b); }
+.app-shell.in-room:has(.room.is-table) .modal-close { background: rgba(3, 92, 194, 0.3); color: #dff4ff; }
+.app-shell.in-room:has(.room.is-table) .standings li,
+.app-shell.in-room:has(.room.is-table) .round-hands li { border-color: rgba(177, 231, 255, 0.15); background: rgba(8, 39, 81, 0.68); }
+.app-shell.in-room:has(.room.is-table) .standings li.is-winner,
+.app-shell.in-room:has(.room.is-table) .round-hands li.is-winner { border-color: rgba(0, 176, 252, 0.5); background: rgba(0, 176, 252, 0.12); }
+.app-shell.in-room:has(.room.is-table) .standing-place { color: #b1e7ff; }
+.app-shell.in-room:has(.room.is-table) .standing-value,
+.app-shell.in-room:has(.room.is-table) .seat-chips { color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .score-track { background: rgba(177, 231, 255, 0.15); }
+.app-shell.in-room:has(.room.is-table) .results-bar { border-color: rgba(0, 176, 252, 0.35); background: #082751; }
+.app-shell.in-room:has(.room.is-table) .result-sheet > .eyebrow { color: #76d5fe; }
+.app-shell.in-room:has(.room.is-table) .primary-button { background: #00b0fc; color: #09152b; }
+.app-shell.in-room:has(.room.is-table) .primary-button.is-danger { background: #e2726f; color: #2a1014; }
+
+/* Light surfaces on public information pages also use the selected palette. */
+.app-shell:not(.in-room) .rules-section,
+.app-shell:not(.in-room) .notice-card {
+  border-color: rgba(8, 39, 81, 0.14);
+  background: rgba(255, 255, 255, 0.82);
+  color: #355577;
+  box-shadow: 0 12px 28px rgba(8, 39, 81, 0.06);
+}
+.app-shell:not(.in-room) .rules-title,
+.app-shell:not(.in-room) .rules-section h2,
+.app-shell:not(.in-room) .notice-title { color: #09152b; }
+.app-shell:not(.in-room) .rules-section h3 { color: #035cc2; }
+.app-shell:not(.in-room) .rules-section ul,
+.app-shell:not(.in-room) .rules-section ol,
+.app-shell:not(.in-room) .rules-section p { color: #355577; }
+.app-shell:not(.in-room) .rules-section strong { color: #082751; }
+.app-shell:not(.in-room) .rules-note { border-left-color: #0286df; background: #dff4ff; color: #063977 !important; }
+.app-shell:not(.in-room) .notice-card .status-pulse { background: #0286df; box-shadow: 0 0 0 4px rgba(2, 134, 223, 0.12); }
+
+
+/* Keep game-state suit colors meaningful; only neutral table UI uses the blue brand accent. */
+.app-shell.in-room:has(.room.is-table) .active-badge.suit-hearts,
+.app-shell.in-room:has(.room.is-table) .active-badge.color-red { background: var(--red); color: #fff; }
+.app-shell.in-room:has(.room.is-table) .active-badge.suit-diamonds,
+.app-shell.in-room:has(.room.is-table) .active-badge.color-yellow { background: var(--yellow); color: #2b2110; }
+.app-shell.in-room:has(.room.is-table) .active-badge.suit-clubs,
+.app-shell.in-room:has(.room.is-table) .active-badge.color-green { background: var(--green); color: #fff; }
+.app-shell.in-room:has(.room.is-table) .active-badge.suit-spades,
+.app-shell.in-room:has(.room.is-table) .active-badge.color-blue { background: var(--blue); color: #fff; }
+.app-shell:not(.in-room) .primary-button { background: #035cc2; color: #fff; }
+.app-shell:not(.in-room) .primary-button:not(:disabled):hover { filter: brightness(1.08); }
+.app-shell:not(.in-room) .ghost-button { border-color: rgba(3, 92, 194, 0.2); color: #063977; }
+.app-shell:not(.in-room) .ghost-button:hover { border-color: #0286df; color: #035cc2; }
+.app-shell:not(.in-room) .resume-bar { border-color: rgba(3, 92, 194, 0.2); background: rgba(223, 244, 255, 0.82); color: #355577; }
+.app-shell:not(.in-room) .resume-bar strong { color: #035cc2; }
