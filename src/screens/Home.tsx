@@ -11,6 +11,10 @@ type FormMode = "create" | "join";
 const LIBRARY = GAMES.filter((game) => game.engine === "classic" || kitModule(game.id));
 const GROUPS = ["All", ...new Set(LIBRARY.map((game) => game.group))] as const;
 
+function groupLabel(group: string): string {
+  return group === "Betting" ? "Table games" : group;
+}
+
 const GAME_MARK: Partial<Record<GameId, string>> = {
   poker: "A",
   uno: "+4",
@@ -73,6 +77,7 @@ function GameArt({ game }: { game: GameInfo }) {
 export function Home() {
   const [selectedGame, setSelectedGame] = useState<GameId | null>(null);
   const [group, setGroup] = useState<(typeof GROUPS)[number]>("All");
+  const [query, setQuery] = useState("");
   const [playerCount, setPlayerCount] = useState(4);
   const [playerName, setPlayerName] = useState(savedName);
   const [formMode, setFormMode] = useState<FormMode>("create");
@@ -85,7 +90,15 @@ export function Home() {
   const minSeats = Math.max(selectedInfo?.min ?? 2, 1);
   const maxSeats = selectedInfo?.max ?? 8;
   const seats = Math.min(maxSeats, Math.max(minSeats, playerCount));
-  const shown = group === "All" ? LIBRARY : LIBRARY.filter((game) => game.group === group);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matchingGames = LIBRARY.filter((game) => {
+    const inGroup = group === "All" || game.group === group;
+    const searchable = `${game.name} ${game.tagline} ${groupLabel(game.group)}`.toLocaleLowerCase();
+    return inGroup && (!normalizedQuery || searchable.includes(normalizedQuery));
+  });
+  const shown = selectedGame
+    ? [...matchingGames].sort((left, right) => Number(right.id === selectedGame) - Number(left.id === selectedGame))
+    : matchingGames;
 
   function changePlayerCount(amount: number) {
     setPlayerCount(Math.min(maxSeats, Math.max(minSeats, seats + amount)));
@@ -135,14 +148,14 @@ export function Home() {
     setError("");
   }
 
-  const open = selectedGame !== null || formMode === "join";
+  const joinOpen = formMode === "join";
 
   return (
     <section className="home-content">
       <div className="hero-copy">
-        <div className="eyebrow"><span className="eyebrow-dot" /> Your table is waiting</div>
-        <h1>Good games. <span>Great company.</span></h1>
-        <p className="intro">Pick a game, invite your people, and make a night of it.</p>
+        <div className="eyebrow"><span className="eyebrow-dot" /> Cards out. Friends in.</div>
+        <h1>Pick a game. <span>Make a memory.</span></h1>
+        <p className="intro">Choose something fun, gather your people, and let the good times begin.</p>
       </div>
 
       {resumePin ? (
@@ -154,106 +167,111 @@ export function Home() {
 
       <div className="home-layout">
         <div className="library">
+          <div className="library-titlebar">
+            <div>
+              <p className="step-label">THE GAME SHELF</p>
+              <h2>Find your game</h2>
+            </div>
+            <span className="game-count" aria-live="polite">{shown.length} {shown.length === 1 ? "game" : "games"}</span>
+          </div>
           <div className="library-head">
-            <div className="tabs" role="tablist" aria-label="Game type">
+            <div className="tabs" role="group" aria-label="Filter games by type">
               {GROUPS.map((name) => (
-                <button key={name} type="button" role="tab" aria-selected={group === name} className={group === name ? "is-active" : ""} onClick={() => setGroup(name)}>
-                  {name}
+                <button key={name} type="button" aria-pressed={group === name} className={group === name ? "is-active" : ""} onClick={() => { setGroup(name); setSelectedGame(null); }}>
+                  {groupLabel(name)}
                 </button>
               ))}
             </div>
-            <button className="join-link section-join" type="button" onClick={() => { setFormMode("join"); setError(""); }}>Have a PIN? Join <span aria-hidden="true">→</span></button>
+            <button className="join-link section-join" type="button" onClick={() => { setSelectedGame(null); setFormMode("join"); setError(""); }}>Have a PIN? Join <span aria-hidden="true">→</span></button>
           </div>
+
+          <label className="game-search">
+            <span className="search-icon" aria-hidden="true">⌕</span>
+            <span className="sr-only">Search games</span>
+            <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setSelectedGame(null); }} placeholder="Find a game to play…" />
+            {query ? <button type="button" aria-label="Clear game search" onClick={() => { setQuery(""); setSelectedGame(null); }}>×</button> : null}
+          </label>
 
           <div className="library-grid" role="group" aria-label="Choose a game">
             {shown.map((game) => {
               const active = selectedGame === game.id && formMode === "create";
               return (
-                <button
-                  key={game.id}
-                  className={`game-card group-${game.group.toLowerCase().replace(/[^a-z]/g, "")} ${active ? "selected" : ""}`}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => pick(game.id as GameId)}
-                >
-                  <GameArt game={game} />
-                  <span className="game-card-copy">
-                    <span className="mini-title">{game.name}</span>
-                    <span className="tile-description">{game.tagline}</span>
-                  </span>
-                  <span className="game-card-meta">
-                    <span>{playersLabel(game)}</span>
-                    <span>{game.group}</span>
-                  </span>
-                </button>
+                <div key={game.id} className={`game-option ${active ? "is-selected" : ""}`}>
+                  <button
+                    className={`game-card group-${game.group.toLowerCase().replace(/[^a-z]/g, "")} ${active ? "selected" : ""}`}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => pick(game.id as GameId)}
+                  >
+                    <GameArt game={game} />
+                    <span className="game-card-copy">
+                      <span className="mini-title">{game.name}</span>
+                      <span className="tile-description">{game.tagline}</span>
+                    </span>
+                    <span className="game-card-meta">
+                      <span>{playersLabel(game)}</span>
+                      <span>{groupLabel(game.group)}</span>
+                    </span>
+                  </button>
+                  {active ? (
+                    <form className="room-form inline-room-form" aria-label="Create a game room" onSubmit={submit} noValidate>
+                      <div className="inline-form-heading"><span className="step-label">LET’S GET READY</span></div>
+                      <div className="player-count-group">
+                        <div className="field-heading">
+                          <span className="field-label">How many players?</span>
+                          <span className="field-hint">{game.min === game.max ? `Exactly ${game.min}` : `${game.min} to ${game.max} players`}</span>
+                        </div>
+                        <div className="stepper" role="group" aria-label="Maximum players">
+                          <button type="button" aria-label="Fewer players" disabled={seats <= minSeats} onClick={() => changePlayerCount(-1)}>−</button>
+                          <output aria-live="polite">{seats} <small>{seats === 1 ? "player" : "players"}</small></output>
+                          <button type="button" aria-label="More players" disabled={seats >= maxSeats} onClick={() => changePlayerCount(1)}>+</button>
+                        </div>
+                        <div className="seat-dots" aria-hidden="true">
+                          {Array.from({ length: maxSeats }, (_, index) => <span key={index} className={index < seats ? "is-on" : index < minSeats ? "is-min" : ""} />)}
+                        </div>
+                      </div>
+                      <div className="name-field">
+                        <label className="field-label" htmlFor="player-name">Your name</label>
+                        <input id="player-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" placeholder="Your name" value={playerName} onChange={(event) => setPlayerName(event.target.value)} />
+                      </div>
+                      {"chips" in game && game.chips ? <p className="setting-hint">Play chips only. Chips have no cash value.</p> : null}
+                      {error ? <p className="form-error" role="alert">{error}</p> : null}
+                      <button className="create-button" type="submit" disabled={busy}><span>{busy ? "Creating your room…" : "Create room"}</span><span className="button-arrow" aria-hidden="true">→</span></button>
+                    </form>
+                  ) : null}
+                </div>
               );
             })}
           </div>
-        </div>
-
-        <aside className={`setup-panel ${open ? "is-open" : ""}`} aria-label="Room setup">
-          {open ? (
-            <form className="room-form" aria-label={formMode === "create" ? "Create a game room" : "Join a game room"} onSubmit={submit} noValidate>
-              <button className="sheet-close" type="button" aria-label="Close" onClick={closeSheet}>×</button>
-              {formMode === "create" && selectedInfo ? (
-                <>
-                  <div className="setup-game">
-                    <GameArt game={selectedInfo} />
-                    <div>
-                      <p className="step-label">NEW ROOM</p>
-                      <h2>{selectedInfo.name}</h2>
-                      <p className="setup-tagline">{selectedInfo.tagline}</p>
-                    </div>
-                  </div>
-                  <div className="player-count-group">
-                    <div className="field-heading">
-                      <span className="field-label">Players</span>
-                      <span className="field-hint">{selectedInfo.min === selectedInfo.max ? `Exactly ${selectedInfo.min}` : `${selectedInfo.min} to ${selectedInfo.max}`}</span>
-                    </div>
-                    <div className="stepper" role="group" aria-label="Maximum players">
-                      <button type="button" aria-label="Fewer players" disabled={seats <= minSeats} onClick={() => changePlayerCount(-1)}>−</button>
-                      <output aria-live="polite">{seats} <small>{seats === 1 ? "player" : "players"}</small></output>
-                      <button type="button" aria-label="More players" disabled={seats >= maxSeats} onClick={() => changePlayerCount(1)}>+</button>
-                    </div>
-                    <div className="seat-dots" aria-hidden="true">
-                      {Array.from({ length: maxSeats }, (_, index) => <span key={index} className={index < seats ? "is-on" : index < minSeats ? "is-min" : ""} />)}
-                    </div>
-                  </div>
-                  <div className="name-field">
-                    <label className="field-label" htmlFor="player-name">Your name</label>
-                    <input id="player-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" placeholder="What should we call you?" value={playerName} onChange={(event) => setPlayerName(event.target.value)} />
-                  </div>
-                  {selectedInfo.chips ? <p className="setting-hint">Play chips only. Chips have no cash value.</p> : null}
-                  {error ? <p className="form-error" role="alert">{error}</p> : null}
-                  <button className="create-button" type="submit" disabled={busy}><span>{busy ? "Creating your room…" : "Create room"}</span><span className="button-arrow" aria-hidden="true">→</span></button>
-                </>
-              ) : (
-                <>
-                  <div className="setup-game">
-                    <div>
-                      <p className="step-label">JOIN A ROOM</p>
-                      <h2>Got a PIN?</h2>
-                      <p className="setup-tagline">Enter the six digits your friend shared.</p>
-                    </div>
-                  </div>
-                  <div className="name-field"><label className="field-label" htmlFor="room-pin">Room PIN</label><input id="room-pin" className="name-input pin-input" type="text" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="000000" value={pinInput} onChange={(event) => setPinInput(event.target.value.replace(/\D/g, "").slice(0, 6))} /></div>
-                  <div className="name-field"><label className="field-label" htmlFor="join-name">Your name</label><input id="join-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" placeholder="What should we call you?" value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></div>
-                  {error ? <p className="form-error" role="alert">{error}</p> : null}
-                  <button className="create-button" type="submit" disabled={busy}><span>{busy ? "Joining the room…" : "Join the room"}</span><span className="button-arrow" aria-hidden="true">→</span></button>
-                </>
-              )}
-            </form>
-          ) : (
-            <div className="setup-empty">
-              <span className="setup-empty-cards" aria-hidden="true"><span /><span /><span /></span>
-              <h2>Pick a game</h2>
-              <p>Tap any game to set the players and open your room.</p>
-              <button className="ghost-button" type="button" onClick={() => { setFormMode("join"); setError(""); }}>Join with a PIN</button>
+          {shown.length === 0 ? (
+            <div className="no-games" role="status">
+              <strong>No games found</strong>
+              <span>Try another title or category.</span>
+              <button type="button" className="ghost-button" onClick={() => { setQuery(""); setGroup("All"); }}>Show all games</button>
             </div>
-          )}
-        </aside>
-        {open ? <button className="sheet-backdrop" type="button" aria-label="Close setup" tabIndex={-1} onClick={closeSheet} /> : null}
+          ) : null}
+        </div>
       </div>
+
+      {joinOpen ? (
+        <div className="join-overlay" role="presentation">
+          <button className="sheet-backdrop" type="button" aria-label="Close setup" onClick={closeSheet} />
+          <form className="room-form join-room-form" aria-label="Join a game room" role="dialog" aria-modal="true" onSubmit={submit} noValidate>
+            <button className="sheet-close" type="button" aria-label="Close" onClick={closeSheet}>×</button>
+            <div className="setup-game">
+              <div>
+                <p className="step-label">JOIN YOUR FRIENDS</p>
+                <h2>Got a PIN?</h2>
+                <p className="setup-tagline">Enter the six digits your friend shared.</p>
+              </div>
+            </div>
+            <div className="name-field"><label className="field-label" htmlFor="room-pin">Room PIN</label><input id="room-pin" className="name-input pin-input" type="text" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="000000" value={pinInput} onChange={(event) => setPinInput(event.target.value.replace(/\D/g, "").slice(0, 6))} /></div>
+            <div className="name-field"><label className="field-label" htmlFor="join-name">Your name</label><input id="join-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" placeholder="Your name" value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></div>
+            {error ? <p className="form-error" role="alert">{error}</p> : null}
+            <button className="create-button" type="submit" disabled={busy}><span>{busy ? "Joining the room…" : "Join the room"}</span><span className="button-arrow" aria-hidden="true">→</span></button>
+          </form>
+        </div>
+      ) : null}
 
       <footer className="page-footer"><span>Made for the moments around the table.</span><span className="footer-sparkle" aria-hidden="true">✳</span><span>© 2026 MD. Akil Mahmud. All rights reserved.</span><span className="footer-sparkle" aria-hidden="true">✳</span></footer>
     </section>
@@ -337,7 +355,7 @@ export function JoinScreen({ pin }: { pin: string }) {
           </>
         ) : (
           <>
-            <div className="name-field"><label className="field-label" htmlFor="join-name">Your name</label><input id="join-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" autoFocus placeholder="What should we call you?" value={name} onChange={(event) => setName(event.target.value)} /></div>
+            <div className="name-field"><label className="field-label" htmlFor="join-name">Your name</label><input id="join-name" className="name-input" type="text" maxLength={20} autoComplete="nickname" autoFocus placeholder="Your name" value={name} onChange={(event) => setName(event.target.value)} /></div>
             {error ? <p className="form-error" role="alert">{error}</p> : null}
             <button className="create-button" type="submit" disabled={busy}><span>{busy ? "Joining the room…" : "Join the room"}</span><span className="button-arrow" aria-hidden="true">→</span></button>
           </>
